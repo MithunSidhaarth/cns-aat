@@ -1,0 +1,23 @@
+19:06:50 [main                  ] INFO  Server listening on 127.0.0.1:5050 | max 20 clients | ACK drop rate 40%
+19:06:52 [main                  ] INFO  Accepted connection from 127.0.0.1:60176 | active clients: 1
+19:06:52 [Client-127.0.0.1:60176] INFO  Handshake complete | session f5b3c342 | AES-256-GCM keys derived (X25519 + HKDF)
+19:06:52 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 010000000000000000c8f0e61fcf91758c78dee4... (52 B)
+19:06:52 [Client-127.0.0.1:60176] INFO  Decrypted message #0: "Hello server, this is Alice"
+19:06:52 [Client-127.0.0.1:60176] INFO  Encrypted ACK sent: 0200000000000000004cb5a29eb21e39d2d148be... (70 B)
+19:06:52 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 010000000000000001349830be8a1ec0134c0fcb... (73 B)
+19:06:52 [Client-127.0.0.1:60176] INFO  Decrypted message #1: "Sensor reading: temperature 27.4 C, humidity 61%"
+19:06:52 [Client-127.0.0.1:60176] INFO  Encrypted ACK sent: 020000000000000001814142e755f1f599d53d81... (70 B)
+19:06:53 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 0100000000000000026ecc586cfd90f8701f397f... (54 B)
+19:06:53 [Client-127.0.0.1:60176] INFO  Decrypted message #2: "Transfer order #4471 approved"
+19:06:53 [Client-127.0.0.1:60176] WARN  [SIMULATED LOSS] ACK for message #2 dropped
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 0100000000000000026ecc586cfd90f8701f397f... (54 B)
+19:06:55 [Client-127.0.0.1:60176] INFO  Duplicate of message #2 (client retransmission) - already shown, re-sending ACK
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted ACK sent: 020000000000000002371584d6cf809c9a76a91c... (70 B)
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 0100000000000000035ee7e04ddd1d1cbbfe6be4... (66 B)
+19:06:55 [Client-127.0.0.1:60176] INFO  Decrypted message #3: "Symbols survive too: @#$%^&*() {} [] <> ~"
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted ACK sent: 0200000000000000031e12f2303481b353e043c8... (70 B)
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted frame received: 0100000000000000045fb86926688c3afbb29f68... (32 B)
+19:06:55 [Client-127.0.0.1:60176] INFO  Decrypted message #4: "Goodbye"
+19:06:55 [Client-127.0.0.1:60176] INFO  Encrypted ACK sent: 0200000000000000040e513a7a805ca1484877ee... (70 B)
+19:06:56 [Client-127.0.0.1:60176] INFO  Client disconnected
+19:06:56 [Client-127.0.0.1:60176] INFO  Connection closed | active clients: 0

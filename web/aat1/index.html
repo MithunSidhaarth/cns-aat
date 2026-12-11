@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNS AAT 1 · Secure client-server protocol, live simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2733; --navy:#1F3A5F; --steel:#4F6D8A; --mist:#8FA3B8;
+  --paper:#F6F5F1; --panel:#FFFFFF; --rule:#D9D6CE; --copper:#B5562F;
+  --sage:#2E6B4F; --brick:#9B2C2C; --sand:#C9B48A;
+  --muted:#5D6B78; --soft:#EEECE6;
+  --sans:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+body{min-width:1100px}
+a{color:var(--navy)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+button{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:7px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--steel);background:#FAFAF8}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.primary:hover:not(:disabled){background:#173050;border-color:#173050}
+button.accent{background:var(--copper);border-color:var(--copper);color:#fff}
+button.accent:hover:not(:disabled){background:#9e4a28;border-color:#9e4a28}
+input[type=text]{font-family:var(--sans);font-size:13px;border:1px solid var(--rule);border-radius:6px;padding:7px 10px;background:#fff;color:var(--ink)}
+
+/* header */
+header.top{border-bottom:1px solid var(--rule);background:var(--panel)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-top:22px;padding-bottom:20px}
+.eyebrow{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.eyebrow a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule)}
+.eyebrow a:hover{color:var(--navy);border-color:var(--navy)}
+h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;color:var(--ink)}
+.lede{margin:0;color:var(--muted);max-width:760px}
+.chips{display:grid;grid-template-columns:repeat(2,auto);gap:6px 18px;font-size:12px;white-space:nowrap}
+.chips div{display:flex;gap:8px}
+.chips dt{color:var(--muted)}
+.chips dd{margin:0;font-family:var(--mono);font-weight:500;color:var(--ink)}
+.chips dd.warn{color:var(--copper)}
+
+/* toolbar */
+.toolbar{display:flex;align-items:center;gap:20px;padding:16px 0 12px;flex-wrap:wrap}
+.group{display:flex;align-items:center;gap:8px}
+.group.grow{flex:1}
+.group.grow input{flex:1;min-width:220px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--rule);padding:7px 11px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lbl{font-size:12px;color:var(--muted)}
+
+.scen{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding-bottom:14px}
+.scen button{text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-height:58px}
+.scen button b{font-weight:600;font-size:13px}
+.scen button span{font-size:11.5px;color:var(--muted);font-weight:400}
+.scen button.active{border-color:var(--copper);box-shadow:inset 3px 0 0 var(--copper)}
+
+.caption{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:6px;padding:10px 14px;margin-bottom:14px;min-height:42px}
+.caption .step{font-family:var(--mono);font-size:12px;color:var(--sand);white-space:nowrap}
+.caption .txt{font-size:13.5px}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.stage>.card{min-width:0}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 1px 2px rgba(27,39,51,.04)}
+.card h2{font-size:13px;font-weight:600;margin:0;padding:12px 14px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 .tag{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
+.card .body{padding:12px 14px}
+.endpoint .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mist);flex:none}
+.dot.on{background:var(--sage)} .dot.err{background:var(--brick)} .dot.warn{background:var(--copper)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:12.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.box{margin-top:12px;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:#FBFAF7}
+.box .k{font-size:11px;color:var(--muted);margin-bottom:3px}
+.box .v{font-family:var(--mono);font-size:12px;word-break:break-all;min-height:18px}
+.timer{height:4px;background:var(--soft);border-radius:2px;margin-top:10px;overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--copper)}
+.timerlbl{font-size:11px;color:var(--muted);margin-top:4px;min-height:16px}
+
+/* lane */
+.lane .body{padding:14px}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px}
+.track{position:relative;height:118px;border:1px solid var(--rule);border-radius:6px;background:
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(217,214,206,.55) 23px 24px);overflow:hidden}
+.track:before,.track:after{content:"";position:absolute;top:0;bottom:0;width:4px;background:var(--navy)}
+.track:before{left:0}.track:after{right:0;background:var(--steel)}
+.rail{position:absolute;left:0;right:0;height:1px;background:var(--rule)}
+.rail.a{top:38px}.rail.b{top:84px}
+.railtag{position:absolute;right:10px;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.railtag.a{top:20px}.railtag.b{top:96px}
+.pkt{position:absolute;left:0;top:20px;padding:5px 9px;border-radius:5px;font-family:var(--mono);font-size:11px;line-height:1.25;color:#fff;background:var(--navy);white-space:nowrap;will-change:transform;border:1px solid transparent}
+.pkt small{display:block;font-size:10px;opacity:.85}
+.pkt.s2c{top:66px}
+.pkt.hello{background:#fff;color:var(--navy);border-color:var(--navy)}
+.pkt.hello.s2c{color:var(--steel);border-color:var(--steel)}
+.pkt.msg{background:var(--navy)}
+.pkt.ack{background:var(--sage)}
+.pkt.nack{background:var(--brick)}
+.pkt.attack{background:var(--copper)}
+.pkt.syn{background:#fff;color:var(--ink);border-color:var(--mist)}
+.pkt.rst{background:var(--brick)}
+.pkt.lost{background:#fff !important;color:var(--brick) !important;border:1px dashed var(--brick) !important}
+.pkt.flash{background:var(--copper) !important;color:#fff !important}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.narr{margin-top:10px;font-size:12.5px;min-height:38px;color:var(--ink);border-left:3px solid var(--navy);padding:2px 0 2px 10px}
+
+.insp{margin-top:12px}
+.insp .hd{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.insp .hd b{font-weight:600}
+.insp .hd span{color:var(--muted);font-family:var(--mono);font-size:11px}
+.bytes{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;min-height:58px}
+.seg2{padding:6px 8px;border-right:1px solid var(--rule);min-width:0;overflow:hidden}
+.seg2:last-child{border-right:0}
+.seg2 .n{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.seg2 .h{font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg2.len{background:#F1EFE9;flex:0 0 112px}
+.seg2.typ{background:#E7ECF2;flex:0 0 64px}
+.seg2.seq{background:#E7ECF2;flex:0 0 150px}
+.seg2.ct{background:#fff;flex:1}
+.seg2.tag{background:#F6EDE8;flex:0 0 130px}
+.seg2.magic{background:#E7ECF2;flex:0 0 90px}
+.seg2.pub{background:#fff;flex:1}
+.seg2.bad{background:#F6E6E6}
+.eaves{margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* consoles */
+.consoles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.console{background:var(--ink);border-radius:8px;overflow:hidden;border:1px solid var(--ink)}
+.console .ttl{display:flex;justify-content:space-between;padding:8px 12px;color:#C9D3DD;font-size:12px;border-bottom:1px solid #2A3846}
+.console .ttl span{font-family:var(--mono);color:var(--mist)}
+.console pre{margin:0;height:250px;overflow:auto;padding:10px 12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#DCE3EA;white-space:pre-wrap;word-break:break-word}
+.console pre .w{color:#E3A07F}
+.console pre .e{color:#E58C8C}
+.console pre .t{color:#7F93A6}
+.console pre .ok{color:#9CCFB3}
+
+/* stats */
+.sectitle{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
+.sectitle h3{margin:0;font-size:16px;font-weight:600}
+.sectitle p{margin:0;font-size:12.5px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.kpi .n{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.copper .n{color:var(--copper)} .kpi.sage .n{color:var(--sage)} .kpi.brick .n{color:var(--brick)}
+.charts{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+.charts .card .body{padding:10px 14px 14px}
+svg text{font-family:var(--sans)}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* caesar */
+.cae{display:grid;grid-template-columns:330px 1fr;gap:18px}
+.cae .ctl{display:flex;flex-direction:column;gap:10px}
+.cae label{font-size:12px;color:var(--muted)}
+.cae .row{display:flex;gap:8px;align-items:center}
+.cae .row input[type=text]{flex:1}
+.cae input[type=number]{width:64px;font-family:var(--mono);border:1px solid var(--rule);border-radius:6px;padding:7px 8px}
+.shifts{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px;font-family:var(--mono);font-size:11.5px;max-height:262px;overflow:auto;border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:#FBFAF7}
+.shifts div{padding:2px 6px;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shifts div.hit{border-left-color:var(--copper);background:#F6EDE8;color:var(--ink);font-weight:600}
+.shifts div span{color:var(--muted);display:inline-block;width:52px}
+.verdict{font-size:13px;border-left:3px solid var(--copper);padding:4px 0 4px 10px;min-height:44px}
+
+/* multi */
+.multi .lanes{display:flex;flex-direction:column;gap:8px}
+.mlane{display:grid;grid-template-columns:90px 1fr 100px 120px;gap:12px;align-items:center}
+.mlane .nm{font-weight:600;font-size:12.5px}
+.mtrack{position:relative;height:26px;border:1px solid var(--rule);border-radius:5px;background:#FBFAF7;overflow:hidden}
+.mtrack .pk{position:absolute;top:5px;left:0;width:30px;height:14px;border-radius:3px;background:var(--navy)}
+.mtrack .pk.ack{background:var(--sage)}
+.mtrack .pk.hello{background:#fff;border:1px solid var(--navy)}
+.mlane .sid{font-family:var(--mono);font-size:12px;color:var(--steel)}
+.mlane .st{font-size:12px;color:var(--muted)}
+.mlane .st.ok{color:var(--sage);font-weight:600}
+.mgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;border-bottom:1px solid var(--rule);padding:6px 8px}
+td{border-bottom:1px solid var(--soft);padding:6px 8px;font-variant-numeric:tabular-nums}
+td.m{font-family:var(--mono);font-size:12px}
+footer{margin:30px 0 40px;padding-top:16px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:20px}
+@media (max-width:1280px){
+  .scen{grid-template-columns:repeat(3,1fr)}
+  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(5,1fr)}
+  .seg2.seq{flex-basis:120px}.seg2.tag{flex-basis:100px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><a href="../">All simulations</a><span>CNS AAT 1 · Computer Networks [24AM5PCCNS]</span></div>
+      <h1>Secure client-server protocol, live simulation</h1>
+      <p class="lede">A browser model of the Java and C programs built for this assignment. Every frame on this page is really encrypted with AES-256-GCM, using keys derived from an elliptic curve handshake, HKDF-SHA256 and a pre-shared key.</p>
+    </div>
+    <dl class="chips" aria-label="Cryptographic configuration">
+      <div><dt>Key exchange</dt><dd id="kxName">detecting</dd></div>
+      <div><dt>Cipher</dt><dd>AES-256-GCM</dd></div>
+      <div><dt>Key derivation</dt><dd>HKDF-SHA256</dd></div>
+      <div><dt>Pre-shared key</dt><dd>random per page</dd></div>
+      <div><dt>Transport</dt><dd>TCP 127.0.0.1:5050</dd></div>
+      <div><dt>Frame cap</dt><dd>64 KiB</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="toolbar" aria-label="Controls">
+    <div class="group"><button id="btnConnect" class="primary">Connect and handshake</button></div>
+    <div class="group grow">
+      <input id="msg" type="text" value="Sensor reading: temperature 27.4 C, humidity 61%" aria-label="Message to send" maxlength="400">
+      <button id="btnSend">Encrypt and send</button>
+    </div>
+    <div class="group">
+      <span class="lbl">Speed</span>
+      <div class="seg" role="group" aria-label="Animation speed">
+        <button data-speed="1.8" aria-pressed="false">Slow</button>
+        <button data-speed="1" aria-pressed="true">Normal</button>
+        <button data-speed="0.4" aria-pressed="false">Fast</button>
+      </div>
+      <button id="btnPause" aria-pressed="false">Pause</button>
+      <button id="btnReset">Reset</button>
+    </div>
+    <div class="group"><button id="btnDemo" class="accent">Run full demo</button></div>
+  </section>
+
+  <section class="scen" aria-label="Fault and attack scenarios">
+    <button data-scn="drop"><b>Drop next ACK</b><span>Loss, timeout and retransmission</span></button>
+    <button data-scn="tamper"><b>Tamper in transit</b><span>One bit flipped on the wire</span></button>
+    <button data-scn="replay"><b>Replay an old frame</b><span>Captured frame sent again</span></button>
+    <button data-scn="mitm"><b>Attacker without PSK</b><span>Man in the middle attempt</span></button>
+    <button data-scn="dos"><b>Oversized 2 GB frame</b><span>Memory exhaustion attempt</span></button>
+    <button data-scn="down"><b>Server down</b><span>Connection refused, back-off</span></button>
+  </section>
+
+  <div class="caption" aria-live="polite"><span class="step" id="capStep">Ready</span><span class="txt" id="capTxt">Press Connect and handshake, or Run full demo to play every scenario in order.</span></div>
+
+  <section class="stage">
+    <div class="card endpoint">
+      <h2><span class="who"><span class="dot" id="cDot"></span><span id="cName">Client</span></span><span class="tag">Client.java</span></h2>
+      <div class="body">
+        <dl class="kv">
+          <dt>State</dt><dd id="cState">disconnected</dd>
+          <dt>Session</dt><dd id="cSess">none</dd>
+          <dt>Next seq</dt><dd id="cSeq">0</dd>
+          <dt>Retries</dt><dd>3 retries, 2.0 s timeout</dd>
+        </dl>
+        <div class="box"><div class="k">Plaintext typed</div><div class="v" id="cPlain">&nbsp;</div></div>
+        <div class="box"><div class="k">Ciphertext sent (hex)</div><div class="v" id="cCipher">&nbsp;</div></div>
+        <div class="box"><div class="k">Decrypted reply</div><div class="v" id="cReply">&nbsp;</div></div>
+        <div class="timer" aria-hidden="true"><i id="cTimer"></i></div>
+        <div class="timerlbl" id="cTimerLbl"></div>
+      </div>
+    </div>
+
+    <div class="card lane">
+      <h2><span>Network</span><span class="tag" id="laneTag">TCP stream, length prefixed frames</span></h2>
+      <div class="body">
+        <div class="ends"><span>client 127.0.0.1:<b id="cPort">51544</b></span><span>server 127.0.0.1:5050</span></div>
+        <div class="track" id="track">
+          <div class="rail a"></div><div class="rail b"></div>
+          <span class="railtag a">client to server</span><span class="railtag b">server to client</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:#fff;border:1px solid var(--navy)"></i>Handshake</span>
+          <span><i style="background:var(--navy)"></i>MSG</span>
+          <span><i style="background:var(--sage)"></i>ACK</span>
+          <span><i style="background:var(--brick)"></i>NACK or RST</span>
+          <span><i style="background:var(--copper)"></i>Attack</span>
+          <span><i style="background:#fff;border:1px dashed var(--brick)"></i>Lost</span>
+        </div>
+        <div class="narr" id="narr">Frames will appear here as they travel between the two programs.</div>
+        <div class="insp">
+          <div class="hd"><b id="inspTitle">Packet inspector</b><span id="inspSize">no frame yet</span></div>
+          <div class="bytes" id="bytes"><div class="seg2 ct"><div class="n">Each frame is split into its fields here</div><div class="h">len | type | seq | ciphertext | tag</div></div></div>
+          <div class="eaves" id="eaves">What an eavesdropper sees: nothing captured yet</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card endpoint">
+      <h2><span class="who"><span class="dot on" id="sDot"></span><span>Server</span></span><span class="tag">Server.java</span></h2>
+      <div class="body">
+        <dl class="kv">
+          <dt>State</dt><dd id="sState">listening</dd>
+          <dt>Active clients</dt><dd id="sActive">0</dd>
+          <dt>Expected seq</dt><dd id="sSeq">none</dd>
+          <dt>Workers</dt><dd>pool of 20 threads</dd>
+        </dl>
+        <div class="box"><div class="k">Frame received (hex)</div><div class="v" id="sCipher">&nbsp;</div></div>
+        <div class="box"><div class="k">Decrypted and displayed</div><div class="v" id="sPlain">&nbsp;</div></div>
+        <div class="box"><div class="k">Verdict</div><div class="v" id="sVerdict">&nbsp;</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="consoles">
+    <div class="console"><div class="ttl">Client terminal<span>java Client</span></div><pre id="cLog" aria-live="off"></pre></div>
+    <div class="console"><div class="ttl">Server terminal<span>java Server --port 5050</span></div><pre id="sLog" aria-live="off"></pre></div>
+  </section>
+
+  <div class="sectitle"><h3>Session statistics</h3><p>Counted live from the frames above</p></div>
+  <section class="kpis">
+    <div class="kpi sage"><div class="n" id="kDel">0</div><div class="l">Messages delivered and acknowledged</div></div>
+    <div class="kpi"><div class="n" id="kRet">0</div><div class="l">Retransmissions</div></div>
+    <div class="kpi brick"><div class="n" id="kRej">0</div><div class="l">Frames rejected by the server</div></div>
+    <div class="kpi copper"><div class="n" id="kAtk">0</div><div class="l">Attacks blocked</div></div>
+    <div class="kpi"><div class="n" id="kBytes">0</div><div class="l">Bytes on the wire</div></div>
+  </section>
+  <section class="charts">
+    <div class="card"><h2><span>Plaintext versus bytes on the wire</span><span class="tag">wire = plaintext + 9 header + 16 tag + 4 length</span></h2>
+      <div class="body"><svg id="chartSize" viewBox="0 0 620 230" width="100%" role="img" aria-label="Frame size chart"></svg>
+      <div class="note">M1, M2 and so on are messages in the order they were sent. The overhead is a constant 29 bytes per message, so encryption costs little for real messages.</div></div></div>
+    <div class="card"><h2><span>Brute force effort by key space</span><span class="tag">log10 of possible keys</span></h2>
+      <div class="body"><svg id="chartKeys" viewBox="0 0 500 230" width="100%" role="img" aria-label="Key space comparison"></svg>
+      <div class="note">At 10<sup>12</sup> guesses per second, AES-256 would take about 3.7 × 10<sup>57</sup> years. Caesar falls in 25 tries.</div></div></div>
+  </section>
+
+  <div class="sectitle"><h3>Why not a simple cipher</h3><p>Caesar cipher broken by trying every key, as in CaesarDemo.java</p></div>
+  <section class="card"><div class="body cae">
+    <div class="ctl">
+      <label for="caeIn">Message</label>
+      <div class="row"><input id="caeIn" type="text" value="MEET AT THE SERVER ROOM AT NINE" maxlength="80"></div>
+      <label for="caeKey">Secret shift</label>
+      <div class="row"><input id="caeKey" type="number" min="1" max="25" value="7"><button id="btnCae" class="primary">Encrypt and brute force</button></div>
+      <div class="box"><div class="k">Ciphertext</div><div class="v" id="caeOut">&nbsp;</div></div>
+      <div class="verdict" id="caeVerdict">The attacker does not know the shift. Press the button to watch every key being tried.</div>
+    </div>
+    <div class="shifts" id="shifts" aria-label="All 25 shifts"></div>
+  </div></section>
+
+  <div class="sectitle"><h3>Multiple clients at once</h3><p>Five clients connect together, each with its own handshake and session keys, as in StressTest.java</p></div>
+  <section class="card multi"><div class="body">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><button id="btnMulti" class="primary">Spawn 5 clients</button><span class="lbl" id="multiNote">Each lane is one server worker thread.</span></div>
+    <div class="mgrid">
+      <div class="lanes" id="lanes"></div>
+      <table aria-label="Concurrent client results"><thead><tr><th>Client</th><th>Session</th><th>ACKed</th><th>Time</th></tr></thead><tbody id="mTable"><tr><td colspan="4" style="color:var(--muted)">No run yet</td></tr></tbody></table>
+    </div>
+  </div></section>
+
+  <footer>
+    <span>CNS AAT 1 · Encrypted TCP client and server in Java and C. Frame format: uint32 length | uint8 type | uint64 seq | AES-256-GCM ciphertext | 16 byte tag. Nonce: 4 zero bytes followed by seq.</span>
+    <span class="mono" id="buildInfo"></span>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ======================================================================
+   Utilities
+   ====================================================================== */
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const concat = (...a) => { const n = a.reduce((s, x) => s + x.length, 0), r = new Uint8Array(n); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return r; };
+const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n >>> 0); return b; };
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const preview = (u8, n = 20) => hex(u8.slice(0, n)) + (u8.length > n ? "..." : "") + " (" + u8.length + " B)";
+const ts = () => new Date().toTimeString().slice(0, 8);
+const sha256 = async u8 => new Uint8Array(await crypto.subtle.digest("SHA-256", u8));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MAGIC = enc.encode("CNS1"), MAX_FRAME = 65536, MSG = 1, ACK = 2, NACK = 3;
+const TYPE_NAME = { 1: "MSG", 2: "ACK", 3: "NACK" };
+
+const errors = [];
+window.addEventListener("error", e => errors.push(String(e.message)));
+window.addEventListener("unhandledrejection", e => errors.push(String(e.reason && e.reason.message || e.reason)));
+
+/* ---------------------- timing: speed and pause ---------------------- */
+const AUTOTEST = /autotest/.test(location.search);
+let speed = AUTOTEST ? 0.04 : 1, paused = false;
+const tick = cb => setTimeout(() => cb(performance.now()), 16);
+function wait(ms) {
+  return new Promise(res => {
+    let left = ms * speed, last = performance.now();
+    const step = now => { if (!paused) left -= now - last; last = now; left <= 0 ? res() : tick(step); };
+    tick(step);
+  });
+}
+
+/* ======================================================================
+   Real cryptography (WebCrypto), same construction as SecureChannel.java
+   ====================================================================== */
+let KX = { name: "X25519" }, KX_LABEL = "X25519";
+async function detectKx() {
+  try { await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); }
+  catch (e) { KX = { name: "ECDH", namedCurve: "P-256" }; KX_LABEL = "ECDH P-256 (X25519 unsupported here)"; }
+  $("kxName").textContent = KX_LABEL;
+  if (KX.name !== "X25519") $("kxName").classList.add("warn");
+}
+async function newKeyPair() {
+  const kp = await crypto.subtle.generateKey(KX, true, ["deriveBits"]);
+  const pub = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  return { kp, pub };
+}
+const PSK = rand(32);   // the pre-shared key both real programs read from psk.txt
+
+/** Derives the two AES-256-GCM keys exactly as the Java and C code do. */
+async function deriveChannel(isServer, mine, peerPub, psk) {
+  const peerKey = await crypto.subtle.importKey("raw", peerPub, KX, false, []);
+  const shared = await crypto.subtle.deriveBits({ name: KX.name, public: peerKey }, mine.kp.privateKey, 256);
+  const cpub = isServer ? peerPub : mine.pub, spub = isServer ? mine.pub : peerPub;
+  const ikm = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
+  const okm = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt: psk, info: concat(MAGIC, cpub, spub) }, ikm, 512));
+  const imp = b => crypto.subtle.importKey("raw", b, "AES-GCM", false, ["encrypt", "decrypt"]);
+  const c2s = await imp(okm.slice(0, 32)), s2c = await imp(okm.slice(32));
+  okm.fill(0);
+  const sid = hex(await sha256(concat(cpub, spub))).slice(0, 8);
+  return { send: isServer ? s2c : c2s, recv: isServer ? c2s : s2c, sendSeq: 0, lastRecv: -1, sid };
+}
+function header(type, seq) { const h = new Uint8Array(9); h[0] = type; new DataView(h.buffer).setBigUint64(1, BigInt(seq)); return h; }
+function nonce(seq) { const n = new Uint8Array(12); new DataView(n.buffer).setBigUint64(4, BigInt(seq)); return n; }
+async function seal(ch, type, text) {
+  const seq = ch.sendSeq++, h = header(type, seq);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce(seq), additionalData: h, tagLength: 128 }, ch.send, enc.encode(text)));
+  return { seq, payload: concat(h, ct) };
+}
+/** Returns {type, seq, text, status} or throws {code:"tag"|"replay"|"short"}. */
+async function open(ch, payload) {
+  if (payload.length < 25) throw { code: "short" };
+  const dv = new DataView(payload.buffer, payload.byteOffset);
+  const type = payload[0], seq = Number(dv.getBigUint64(1));
+  let pt;
+  try { pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce(seq), additionalData: payload.slice(0, 9), tagLength: 128 }, ch.recv, payload.slice(9)); }
+  catch (e) { throw { code: "tag" }; }
+  const text = dec.decode(pt);
+  if (seq === ch.lastRecv + 1) { ch.lastRecv = seq; return { type, seq, text, status: "new", pt: new Uint8Array(pt) }; }
+  if (seq === ch.lastRecv) return { type, seq, text, status: "duplicate", pt: new Uint8Array(pt) };
+  throw { code: "replay", seq, expected: ch.lastRecv + 1 };
+}
+
+/* ======================================================================
+   Logs, stats, UI helpers
+   ====================================================================== */
+const stats = { del: 0, ret: 0, rej: 0, atk: 0, bytes: 0 };
+function bump(k, n = 1) { stats[k] += n; $("kDel").textContent = stats.del; $("kRet").textContent = stats.ret; $("kRej").textContent = stats.rej; $("kAtk").textContent = stats.atk; $("kBytes").textContent = stats.bytes.toLocaleString("en-IN"); }
+function logTo(el, thread, level, msg) {
+  const cls = level === "WARN" ? "w" : level === "ERROR" ? "e" : "";
+  const line = `<span class="t">${ts()} [${thread.padEnd(22)}]</span> <span class="${cls}">${level.padEnd(5)} ${esc(msg)}</span>\n`;
+  el.insertAdjacentHTML("beforeend", line);
+  el.scrollTop = el.scrollHeight;
+}
+const clog = (lvl, m, thread = "main") => logTo($("cLog"), thread, lvl, m);
+const slog = (lvl, m, thread = "main") => logTo($("sLog"), thread, lvl, m);
+function caption(step, txt) { $("capStep").textContent = step; $("capTxt").textContent = txt; }
+function narr(t) { $("narr").textContent = t; }
+function setC(state, dot) { $("cState").textContent = state; $("cDot").className = "dot " + (dot || ""); }
+
+/** Splits a wire frame into its fields in the packet inspector. */
+function inspect(title, wire, opts = {}) {
+  const len = new DataView(wire.buffer, wire.byteOffset).getUint32(0);
+  const p = wire.slice(4);
+  const seg = (cls, name, h) => `<div class="seg2 ${cls}"><div class="n">${name}</div><div class="h">${h}</div></div>`;
+  let html;
+  if (opts.raw) {
+    html = seg("len bad", "length (4 B)", hex(wire.slice(0, 4))) + seg("ct bad", "claimed payload", len.toLocaleString("en-IN") + " bytes, never allocated");
+  } else if (opts.hello) {
+    html = seg("len", "length (4 B)", hex(wire.slice(0, 4)) + " = " + len) + seg("magic", "magic (4 B)", hex(p.slice(0, 4)) + " CNS1") + seg("pub", "public key (" + (p.length - 4) + " B), safe to send", hex(p.slice(4)));
+  } else {
+    const ct = p.slice(9, p.length - 16), tag = p.slice(p.length - 16);
+    html = seg("len", "length (4 B)", hex(wire.slice(0, 4)) + " = " + len) +
+      seg("typ", "type (1 B)", hex(p.slice(0, 1)) + " " + (TYPE_NAME[p[0]] || "?")) +
+      seg("seq", "seq (8 B) = nonce", hex(p.slice(1, 9))) +
+      seg("ct" + (opts.bad ? " bad" : ""), "ciphertext (" + ct.length + " B)", hex(ct)) +
+      seg("tag", "GCM tag (16 B)", hex(tag));
+  }
+  $("bytes").innerHTML = html;
+  $("inspTitle").textContent = title;
+  $("inspSize").textContent = opts.raw ? "4 bytes sent" : wire.length + " bytes on the wire";
+  const view = Array.from(opts.raw ? wire : p.slice(0, 64), b => b >= 32 && b < 127 ? String.fromCharCode(b) : ".").join("");
+  $("eaves").textContent = "What an eavesdropper sees: " + view;
+}
+
+/* --------------------------- packet flight --------------------------- */
+const TRAVEL = 1100;
+/**
+ * Animates one frame across the network lane.
+ * fate: "ok" | "lost" (vanishes mid-way) | "tamper" (flashes at the middle) | "blocked" (stops at the server edge)
+ */
+function flight(dir, cls, label, sub, fate = "ok", onMid) {
+  return new Promise(res => {
+    const track = $("track"), el = document.createElement("div");
+    el.className = "pkt " + cls + (dir === "s2c" ? " s2c" : "");
+    el.innerHTML = esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "");
+    track.appendChild(el);
+    const span = Math.max(40, track.clientWidth - el.offsetWidth - 10);
+    const stopAt = fate === "lost" ? 0.55 : 1;
+    let p = 0, last = performance.now(), midDone = false;
+    const dur = TRAVEL * speed;
+    const place = () => { const x = dir === "c2s" ? 5 + span * p : 5 + span * (1 - p); el.style.transform = `translateX(${x}px)`; };
+    place();
+    const step = now => {
+      if (!paused) p = Math.min(stopAt, p + (now - last) / dur);
+      last = now; place();
+      if (!midDone && p >= 0.5 && fate === "tamper") {
+        midDone = true; el.classList.add("flash"); el.querySelector("small") ? el.querySelector("small").textContent = "bit flipped" : 0;
+        if (onMid) onMid();
+        wait(450).then(() => { last = performance.now(); tick(step); });
+        return;
+      }
+      if (p >= stopAt) {
+        if (fate === "lost") { el.classList.add("lost"); el.innerHTML = esc(label) + "<small>lost in transit</small>"; wait(700).then(() => { el.remove(); res(); }); }
+        else wait(160).then(() => { el.remove(); res(); });
+        return;
+      }
+      tick(step);
+    };
+    tick(step);
+  });
+}
+/** Visible ACK timeout countdown on the client card. */
+async function ackTimer(sec) {
+  const bar = $("cTimer"), lbl = $("cTimerLbl"), total = sec * 1000;
+  let elapsed = 0;
+  while (elapsed < total) {
+    await wait(100); elapsed += 100;
+    bar.style.width = Math.min(100, elapsed / total * 100) + "%";
+    lbl.textContent = "Waiting for ACK: " + (elapsed / 1000).toFixed(1) + " s of " + sec.toFixed(1) + " s";
+  }
+  bar.style.width = "0"; lbl.textContent = "Timeout reached";
+}
+
+/* ======================================================================
+   Simulated server (same decisions as Server.java)
+   ====================================================================== */
+const server = { up: true, conns: new Map(), active: 0, nextPort: 51544 };
+function sActive(d) { server.active += d; $("sActive").textContent = server.active; }
+
+async function serverAccept(peer, clientHelloPub) {
+  const thread = "Client-127.0.0.1:" + peer;
+  slog("INFO", `Accepted connection from 127.0.0.1:${peer} | active clients: ${server.active + 1}`);
+  sActive(1);
+  const mine = await newKeyPair();
+  const ch = await deriveChannel(true, mine, clientHelloPub, PSK);
+  server.conns.set(peer, { ch, thread });
+  slog("INFO", `Handshake complete | session ${ch.sid} | AES-256-GCM keys derived (X25519 + HKDF)`, thread);
+  return { pub: mine.pub, sid: ch.sid };
+}
+function serverClose(peer, reason) {
+  const c = server.conns.get(peer); if (!c) return;
+  if (reason) slog(reason.level, reason.msg, c.thread);
+  server.conns.delete(peer); sActive(-1);
+  slog("INFO", `Connection closed | active clients: ${server.active}`, c.thread);
+}
+/** Handles one wire frame. Returns {reply: wire} | {drop: true} | {close: true}. */
+async function serverReceive(peer, wire, opts = {}) {
+  const c = server.conns.get(peer), th = c.thread, ch = c.ch;
+  const len = new DataView(wire.buffer, wire.byteOffset).getUint32(0);
+  if (len === 0 || len > MAX_FRAME) {
+    bump("rej"); $("sVerdict").textContent = "Refused: illegal length " + len;
+    serverClose(peer, { level: "WARN", msg: `Protocol violation: illegal frame length ${len} - connection closed` });
+    return { close: true };
+  }
+  const payload = wire.slice(4);
+  slog("INFO", "Encrypted frame received: " + preview(payload), th);
+  if (!opts.quiet) $("sCipher").textContent = preview(payload, 24);
+  const nack = async reason => { bump("rej"); const s = await seal(ch, NACK, "NACK reason=" + reason); return { reply: concat(u32(s.payload.length), s.payload) }; };
+  let m;
+  try { m = await open(ch, payload); }
+  catch (e) {
+    if (e.code === "tag") {
+      slog("WARN", "INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.", th);
+      if (!opts.quiet) { $("sVerdict").textContent = "Rejected: GCM tag mismatch"; $("sPlain").textContent = "nothing displayed"; }
+      return nack("integrity-check-failed");
+    }
+    if (e.code === "replay") {
+      slog("WARN", `REPLAY BLOCKED - sequence ${e.seq} rejected (expected ${e.expected})`, th);
+      if (!opts.quiet) { $("sVerdict").textContent = `Rejected: replay of #${e.seq}`; $("sPlain").textContent = "nothing displayed"; }
+      return nack("replay-detected");
+    }
+    return nack("malformed");
+  }
+  if (!opts.quiet) $("sSeq").textContent = "#" + (ch.lastRecv + 1);
+  if (m.status === "new") {
+    slog("INFO", `Decrypted message #${m.seq}: "${m.text}"`, th);
+    if (!opts.quiet) { $("sPlain").textContent = m.text; $("sVerdict").textContent = "Authentic, new message #" + m.seq; }
+  } else {
+    slog("INFO", `Duplicate of message #${m.seq} (client retransmission) - already shown, re-sending ACK`, th);
+    if (!opts.quiet) $("sVerdict").textContent = "Duplicate #" + m.seq + ", ACK sent again";
+  }
+  if (opts.dropAck) { slog("WARN", `[SIMULATED LOSS] ACK for message #${m.seq} dropped`, th); return { drop: true, seq: m.seq }; }
+  const digest = hex(await sha256(m.pt)).slice(0, 16);
+  const s = await seal(ch, ACK, `ACK seq=${m.seq} sha256=${digest} at=${ts()}`);
+  slog("INFO", "Encrypted ACK sent: " + preview(s.payload), th);
+  return { reply: concat(u32(s.payload.length), s.payload) };
+}
+
+/* ======================================================================
+   Simulated client (same decisions as Client.java)
+   ====================================================================== */
+const client = { ch: null, port: null, name: "client", saved: [] };
+
+async function connect(name = "client", psk = PSK, label) {
+  if (!server.up) {
+    for (let a = 1; a <= 3; a++) {
+      narr(`Attempt ${a} of 3: the client sends a TCP SYN, but nothing is listening on port 5050.`);
+      await flight("c2s", "syn", "SYN", "port 5050", "ok");
+      await flight("s2c", "rst", "RST", "connection refused", "ok");
+      const w = 1 << (a - 1);
+      clog("ERROR", `[${name}] Connection failed (attempt ${a}/3): Connection refused (connect failed)` + (a < 3 ? ` - retrying in ${w} s` : ""));
+      if (a < 3) { $("cTimerLbl").textContent = `Back-off: waiting ${w} s before the next attempt`; await wait(w * 1000); }
+    }
+    clog("ERROR", "Cannot start: server unreachable after 3 attempts");
+    $("cTimerLbl").textContent = "";
+    setC("unreachable", "err");
+    return null;
+  }
+  const port = server.nextPort++;
+  $("cPort").textContent = port;
+  clog("INFO", `[${name}] Connected to 127.0.0.1:5050`);
+  setC("handshaking", "warn");
+  const mine = await newKeyPair();
+  const hello = concat(MAGIC, mine.pub), wHello = concat(u32(hello.length), hello);
+  narr(`The client sends its fresh ${KX.name === "X25519" ? "X25519" : "P-256"} public key. Public keys are safe to send in the clear.`);
+  inspect("Client hello", wHello, { hello: true });
+  bump("bytes", wHello.length);
+  await flight("c2s", "hello", "HELLO", label || "CNS1 + public key");
+  const srv = await serverAccept(port, mine.pub);
+  const sHello = concat(MAGIC, srv.pub), wS = concat(u32(sHello.length), sHello);
+  inspect("Server hello", wS, { hello: true });
+  bump("bytes", wS.length);
+  narr("The server answers with its own public key. Both sides now compute the same secret with ECDH and expand it with HKDF-SHA256, salted with the pre-shared key.");
+  await flight("s2c", "hello", "HELLO", "CNS1 + public key");
+  const ch = await deriveChannel(false, mine, srv.pub, psk);
+  clog("INFO", `[${name}] Handshake complete | session ${ch.sid} | AES-256-GCM keys derived`);
+  return { ch, port, name };
+}
+
+async function useMainConnection() {
+  if (client.port && server.conns.has(client.port)) { clog("INFO", "[client] Disconnected"); serverClose(client.port, { level: "INFO", msg: "Client disconnected" }); }
+  const c = await connect("client");
+  if (!c) return false;
+  client.ch = c.ch; client.port = c.port; client.name = c.name; client.saved = [];
+  $("cSess").textContent = c.ch.sid; $("cSeq").textContent = c.ch.sendSeq; $("sSeq").textContent = "#0";
+  setC("connected", "on");
+  narr("Handshake complete. The session id is a hash of the two public keys, so both sides print the same value without revealing any key.");
+  return true;
+}
+
+const sizeHistory = []; let msgCount = 0;
+/**
+ * Encrypts and sends one message, then waits for the ACK.
+ * opts.dropAck: server loses the first ACK. opts.tamper: one bit flipped on the first attempt.
+ */
+async function sendMessage(text, opts = {}, conn = client) {
+  const ch = conn.ch, nm = conn.name;
+  const s = await seal(ch, MSG, text);
+  conn.saved && conn.saved.push(s);
+  const wire = concat(u32(s.payload.length), s.payload);
+  clog("INFO", `[${nm}] Plaintext  #${s.seq}: "${text}"`);
+  clog("INFO", `[${nm}] Ciphertext #${s.seq}: ${preview(s.payload)}`);
+  $("cPlain").textContent = text; $("cCipher").textContent = preview(s.payload, 24); $("cSeq").textContent = ch.sendSeq;
+  $("cReply").innerHTML = "&nbsp;";
+  msgCount++; sizeHistory.push({ label: "M" + msgCount, pt: enc.encode(text).length, wire: wire.length }); drawSizeChart();
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    let sent = wire;
+    const tamper = opts.tamper && attempt === 1;
+    if (tamper) { sent = wire.slice(); sent[4 + 9 + 3] ^= 0x01; }
+    inspect(`MSG #${s.seq}` + (attempt > 1 ? " (retransmission)" : ""), wire);
+    narr(attempt === 1
+      ? `AES-256-GCM encrypts the text with nonce 00000000 || seq ${s.seq}. The 9 byte header is authenticated as associated data.`
+      : `Retransmitting the identical bytes of #${s.seq}. The nonce and ciphertext are unchanged, so no nonce is ever reused with new data.`);
+    bump("bytes", sent.length);
+    await flight("c2s", tamper ? "msg" : "msg", `MSG #${s.seq}`, `${sent.length} B` + (attempt > 1 ? " retry" : ""), tamper ? "tamper" : "ok",
+      tamper ? () => { inspect(`MSG #${s.seq} after tampering`, sent, { bad: true }); narr("An attacker on the path flips a single bit of the ciphertext."); } : null);
+    const r = await serverReceive(conn.port, sent, { dropAck: opts.dropAck && attempt === 1 });
+    if (r.close) return false;
+    if (r.drop) {
+      narr("The ACK never arrives. The client cannot tell whether the message or the ACK was lost, so it waits for the timeout.");
+      await flight("s2c", "ack", `ACK #${r.seq}`, "", "lost");
+      await ackTimer(2.0);
+      stats.ret++; bump("ret", 0);
+      clog("WARN", `[${nm}] No ACK within 2.0 s - message or ACK lost. Retransmitting #${s.seq} (retry ${attempt}/3)`);
+      continue;
+    }
+    const rp = r.reply.slice(4);
+    const isNack = rp[0] === NACK;
+    bump("bytes", r.reply.length);
+    inspect((isNack ? "NACK" : "ACK") + " for #" + s.seq, r.reply);
+    await flight("s2c", isNack ? "nack" : "ack", isNack ? "NACK" : `ACK #${s.seq}`, r.reply.length + " B");
+    let m;
+    try { m = await open(ch, rp); }
+    catch (e) { clog("ERROR", `[${nm}] Reply failed integrity check - discarded`); continue; }
+    $("cReply").textContent = m.text;
+    if (m.type === ACK && m.text.startsWith(`ACK seq=${s.seq} `)) {
+      clog("INFO", `[${nm}] ACK decrypted: "${m.text}"`);
+      bump("del");
+      narr(`The client decrypts the ACK. Its SHA-256 digest of the message proves the server received exactly what was sent.`);
+      return true;
+    }
+    if (m.type === NACK && m.text.includes("integrity") && attempt <= 3) {
+      stats.ret++; bump("ret", 0);
+      clog("WARN", `[${nm}] Server reports corrupted frame (${m.text}). Retransmitting #${s.seq} (retry ${attempt}/3)`);
+      narr("The server refused the damaged frame and said why. The client sends the genuine frame again.");
+      continue;
+    }
+    clog("ERROR", `[${nm}] Server rejected message: ${m.text}`);
+    return false;
+  }
+  clog("ERROR", `[${nm}] Gave up on #${s.seq} after 4 attempts`);
+  return false;
+}
+
+/* ======================================================================
+   Scenarios
+   ====================================================================== */
+async function ensureConnected() { if (!client.ch) return await useMainConnection(); return true; }
+
+const SCEN = {
+  async drop() {
+    caption("ACK loss", "The server drops the next ACK. The client times out after 2 s and retransmits the identical frame.");
+    if (!await ensureConnected()) return;
+    await sendMessage("Transfer order #4471 approved", { dropAck: true });
+  },
+  async tamper() {
+    caption("Tampering", "A man in the middle flips one bit of the ciphertext. The GCM tag no longer matches.");
+    if (!await ensureConnected()) return;
+    stats.atk++; bump("atk", 0);
+    await sendMessage("Pay 100 rupees to Alice", { tamper: true });
+  },
+  async replay() {
+    caption("Replay", "An attacker captures a valid frame and sends it again later.");
+    if (!await ensureConnected()) return;
+    await sendMessage("Open the door");
+    await sendMessage("Close the door");
+    const old = client.saved[client.saved.length - 2];
+    const wire = concat(u32(old.payload.length), old.payload);
+    clog("WARN", `[attacker] Replaying captured frame #${old.seq} ("Open the door")`, "attacker");
+    narr(`The attacker resends captured frame #${old.seq}. It is authentic, so it decrypts, but its sequence number is old.`);
+    inspect(`Replayed MSG #${old.seq}`, wire);
+    bump("bytes", wire.length);
+    await flight("c2s", "attack", `REPLAY #${old.seq}`, wire.length + " B");
+    const r = await serverReceive(client.port, wire);
+    stats.atk++; bump("atk", 0);
+    const m = await open(client.ch, r.reply.slice(4));
+    await flight("s2c", "nack", "NACK", "replay-detected");
+    clog("ERROR", `[attacker] Server replied: "${m.text}"`, "attacker");
+    $("cReply").textContent = m.text;
+  },
+  async mitm() {
+    caption("Man in the middle", "An attacker completes a handshake but does not know the pre-shared key, so it derives different keys.");
+    const wrong = rand(32);
+    $("cName").textContent = "Attacker (no PSK)";
+    setC("attacker connected", "warn");
+    const a = await connect("attacker", wrong, "attacker public key");
+    narr("The handshake succeeds, because public keys are public. The keys derived from it are wrong without the PSK.");
+    const s = await seal(a.ch, MSG, "I am the real client, trust me");
+    const wire = concat(u32(s.payload.length), s.payload);
+    clog("INFO", `[attacker] Plaintext  #0: "I am the real client, trust me"`, "attacker");
+    inspect("Attacker MSG #0", wire);
+    bump("bytes", wire.length);
+    await flight("c2s", "attack", "MSG #0", "wrong keys");
+    const r = await serverReceive(a.port, wire);
+    await flight("s2c", "nack", "NACK", r.reply.length + " B");
+    try { await open(a.ch, r.reply.slice(4)); } catch (e) { clog("ERROR", "[attacker] Server replied with a frame we CANNOT decrypt - we do not hold the real keys.", "attacker"); }
+    stats.atk++; bump("atk", 0);
+    serverClose(a.port, { level: "INFO", msg: "Client disconnected" });
+    $("cName").textContent = "Client";
+    setC(client.ch ? "connected" : "disconnected", client.ch ? "on" : "");
+  },
+  async dos() {
+    caption("Denial of service", "A frame header claims 2,147,483,647 bytes. The server refuses before allocating any memory.");
+    const port = server.nextPort++;
+    const fake = rand(KX.name === "X25519" ? 32 : 65);
+    await flight("c2s", "hello", "HELLO", "attacker");
+    await serverAccept(port, fake).catch(() => {});
+    if (!server.conns.has(port)) { server.conns.set(port, { ch: null, thread: "Client-127.0.0.1:" + port }); sActive(1); }
+    await flight("s2c", "hello", "HELLO", "server key");
+    const wire = u32(0x7FFFFFFF);
+    clog("WARN", "[attacker] Sending length header 0x7FFFFFFF (2 GB)", "attacker");
+    inspect("Oversized frame header", wire, { raw: true });
+    narr("Only 4 bytes are sent, but they claim a 2 GB payload. A naive server would try to allocate that much memory.");
+    bump("bytes", 4);
+    await flight("c2s", "attack", "len = 2 147 483 647", "4 B header only");
+    await serverReceive(port, concat(wire, new Uint8Array(0)));
+    await flight("s2c", "rst", "FIN", "connection closed");
+    clog("ERROR", "[attacker] Server refused the frame and closed the connection (no memory allocated).", "attacker");
+    stats.atk++; bump("atk", 0);
+  },
+  async down() {
+    caption("Server down", "The server is stopped. The client retries after 1 s and 2 s, then gives up cleanly.");
+    server.up = false; $("sState").textContent = "stopped"; $("sDot").className = "dot err";
+    slog("INFO", "Shutting down. Server process stopped for this test.");
+    const saved = client.ch; client.ch = null;
+    await connect("client");
+    narr("The client reported the failure instead of crashing. Restarting the server and reconnecting.");
+    server.up = true; $("sState").textContent = "listening"; $("sDot").className = "dot on";
+    slog("INFO", "Server listening on 127.0.0.1:5050 | max 20 clients | ACK drop rate 0%");
+    if (saved) { /* old session is gone after a restart */ }
+    server.conns.clear(); server.active = 0; sActive(0);
+    await useMainConnection();
+    await sendMessage("Back online after the restart");
+  },
+};
+
+/* ======================================================================
+   Multiple clients
+   ====================================================================== */
+async function multi() {
+  const lanes = $("lanes"); lanes.innerHTML = "";
+  const rows = [];
+  for (let i = 1; i <= 5; i++) {
+    const d = document.createElement("div"); d.className = "mlane";
+    d.innerHTML = `<span class="nm">Client-${i}</span><div class="mtrack"><span class="pk hello"></span></div><span class="sid">handshake</span><span class="st">connecting</span>`;
+    lanes.appendChild(d); rows.push(d);
+  }
+  $("mTable").innerHTML = "";
+  slog("INFO", "StressTest: 5 clients released at the same moment");
+  const one = async (i, d) => {
+    const t0 = performance.now();
+    const pk = d.querySelector(".pk"), tr = d.querySelector(".mtrack"), span = () => tr.clientWidth - 34;
+    const move = async (fwd, cls, dur) => { pk.className = "pk " + cls; const n = 12; for (let k = 0; k <= n; k++) { const p = fwd ? k / n : 1 - k / n; pk.style.transform = `translateX(${2 + span() * p}px)`; await wait(dur / n); } };
+    await wait(Math.random() * 200);
+    const port = server.nextPort++;
+    const mine = await newKeyPair();
+    await move(true, "hello", 500 + Math.random() * 300);
+    const srv = await serverAccept(port, mine.pub);
+    await move(false, "hello", 500);
+    const ch = await deriveChannel(false, mine, srv.pub, PSK);
+    d.querySelector(".sid").textContent = ch.sid;
+    const conn = { ch, port, name: "Client-" + i };
+    let ok = 0;
+    for (let m = 1; m <= 3; m++) {
+      d.querySelector(".st").textContent = `message ${m} of 3`;
+      const s = await seal(ch, MSG, `Client-${i} message ${m} of 3`);
+      const wire = concat(u32(s.payload.length), s.payload);
+      bump("bytes", wire.length);
+      await move(true, "", 450 + Math.random() * 350);
+      const r = await serverReceive(port, wire, { quiet: true });
+      await move(false, "ack", 450);
+      bump("bytes", r.reply.length);
+      const a = await open(ch, r.reply.slice(4));
+      if (a.type === ACK) { ok++; bump("del"); }
+    }
+    serverClose(port, { level: "INFO", msg: "Client disconnected" });
+    d.querySelector(".st").textContent = `${ok} of 3 ACKed`; d.querySelector(".st").className = "st ok";
+    return { name: "Client-" + i, sid: ch.sid, ok, ms: Math.round(performance.now() - t0) };
+  };
+  const res = await Promise.all(rows.map((d, i) => one(i + 1, d)));
+  $("mTable").innerHTML = res.map(r => `<tr><td>${r.name}</td><td class="m">${r.sid}</td><td>${r.ok} / 3</td><td>${(r.ms / 1000).toFixed(2)} s</td></tr>`).join("");
+  const uniq = new Set(res.map(r => r.sid)).size;
+  $("multiNote").textContent = `${res.length} clients served concurrently, ${uniq} distinct session keys, ${res.reduce((s, r) => s + r.ok, 0)} of 15 messages acknowledged.`;
+  slog("INFO", `StressTest finished: 5 clients, ${uniq} distinct sessions, 0 failures`);
+}
+
+/* ======================================================================
+   Charts (inline SVG, theme colours)
+   ====================================================================== */
+function drawSizeChart() {
+  const svg = $("chartSize"), W = 620, H = 230, L = 46, R = 12, T = 16, B = 40;
+  const data = sizeHistory.slice(-8);
+  const max = Math.max(80, ...data.map(d => d.wire)) * 1.12;
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const nice = max > 400 ? 100 : max > 160 ? 50 : 20;
+  let g = "";
+  for (let v = 0; v <= max; v += nice) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#D9D6CE" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5D6B78">${v}</text>`;
+  g += `<text x="12" y="${T + 70}" font-size="11" fill="#5D6B78" transform="rotate(-90 12 ${T + 70})">bytes</text>`;
+  if (!data.length) g += `<text x="${(W + L) / 2}" y="${H / 2}" text-anchor="middle" font-size="12.5" fill="#5D6B78">Send a message to plot its size</text>`;
+  const slot = (W - L - R) / 8, bw = Math.min(24, slot / 3);
+  data.forEach((d, i) => {
+    const cx = L + slot * i + slot / 2;
+    g += `<rect x="${cx - bw - 2}" y="${y(d.pt)}" width="${bw}" height="${y(0) - y(d.pt)}" fill="#1F3A5F" rx="2"/>`;
+    g += `<rect x="${cx + 2}" y="${y(d.wire)}" width="${bw}" height="${y(0) - y(d.wire)}" fill="#4F6D8A" rx="2"/>`;
+    g += `<text x="${cx + 2 + bw / 2}" y="${y(d.wire) - 5}" text-anchor="middle" font-size="10.5" fill="#1B2733">${d.wire}</text>`;
+    g += `<text x="${cx}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="#5D6B78" font-family="IBM Plex Mono, monospace">${d.label}</text>`;
+  });
+  g += `<rect x="${L}" y="${H - 14}" width="10" height="10" fill="#1F3A5F" rx="2"/><text x="${L + 15}" y="${H - 5}" font-size="11.5" fill="#1B2733">Plaintext bytes</text>`;
+  g += `<rect x="${L + 130}" y="${H - 14}" width="10" height="10" fill="#4F6D8A" rx="2"/><text x="${L + 145}" y="${H - 5}" font-size="11.5" fill="#1B2733">Bytes on the wire</text>`;
+  svg.innerHTML = g;
+}
+function drawKeyChart() {
+  const svg = $("chartKeys"), L = 104, R = 54, T = 14, rowH = 44, W = 500;
+  const rows = [
+    { n: "Caesar", v: Math.log10(25), s: "25 keys", c: "#9B2C2C" },
+    { n: "DES", v: 56 * Math.log10(2), s: "2^56", c: "#8FA3B8" },
+    { n: "AES-128", v: 128 * Math.log10(2), s: "2^128", c: "#4F6D8A" },
+    { n: "AES-256", v: 256 * Math.log10(2), s: "2^256, used here", c: "#B5562F" },
+  ];
+  const x = v => L + (W - L - R) * v / 80;
+  let g = "";
+  [0, 20, 40, 60, 80].forEach(t => g += `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${T + rowH * 4}" stroke="#D9D6CE"/><text x="${x(t)}" y="${T + rowH * 4 + 16}" text-anchor="middle" font-size="11" fill="#5D6B78">${t}</text>`);
+  rows.forEach((r, i) => {
+    const yy = T + i * rowH + 10;
+    g += `<text x="${L - 10}" y="${yy + 15}" text-anchor="end" font-size="12.5" font-weight="600" fill="#1B2733">${r.n}</text>`;
+    g += `<rect x="${L}" y="${yy}" width="${Math.max(3, x(r.v) - L)}" height="22" fill="${r.c}" rx="2"/>`;
+    g += `<text x="${x(r.v) + 6}" y="${yy + 15}" font-size="11.5" fill="#1B2733">${r.v.toFixed(1)}</text>`;
+    g += `<text x="${L + 6}" y="${yy + 36}" font-size="10.5" fill="#5D6B78">${r.s}</text>`;
+  });
+  g += `<text x="${(L + W - R) / 2}" y="${T + rowH * 4 + 34}" text-anchor="middle" font-size="11" fill="#5D6B78">log10 of the number of possible keys</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${T + rowH * 4 + 42}`);
+  svg.innerHTML = g;
+}
+
+/* ======================================================================
+   Caesar brute force (same scoring as CaesarDemo.java)
+   ====================================================================== */
+const caesar = (s, k) => s.replace(/[A-Za-z]/g, c => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode(b + ((c.charCodeAt(0) - b + k) % 26 + 26) % 26); });
+const WORDS = ["THE", "AND", "AT", "TO", "OF", "IN", "IS", "SERVER", "MEET", "ROOM", "A", "I", "YOU", "IT", "ON", "FOR", "BE", "THIS", "WITH", "ARE"];
+const score = s => s.toUpperCase().split(/[^A-Z]+/).filter(w => WORDS.includes(w)).length;
+async function bruteForce() {
+  const plain = $("caeIn").value || "MEET AT THE SERVER ROOM AT NINE";
+  const k = Math.min(25, Math.max(1, parseInt($("caeKey").value, 10) || 7));
+  const ct = caesar(plain, k);
+  $("caeOut").textContent = ct;
+  const box = $("shifts"); box.innerHTML = "";
+  const t0 = performance.now();
+  let best = 1, bestS = -1; const tries = [];
+  for (let s = 1; s <= 25; s++) { const g = caesar(ct, -s), sc = score(g); tries.push([s, g]); if (sc > bestS) { bestS = sc; best = s; } }
+  const us = (performance.now() - t0) * 1000;
+  for (const [s, g] of tries) {
+    const d = document.createElement("div"); if (s === best) d.className = "hit";
+    d.innerHTML = `<span>key ${String(s).padStart(2, " ")}</span>${esc(g)}`;
+    box.appendChild(d); await wait(55);
+  }
+  $("caeVerdict").innerHTML = `Broken. The key is <b>${best}</b>, found in 25 tries and about ${Math.max(1, Math.round(us))} microseconds. AES-256 has 2<sup>256</sup> keys, so the same search is impossible.`;
+}
+
+/* ======================================================================
+   Controls
+   ====================================================================== */
+let busy = false;
+const lockables = () => document.querySelectorAll("#btnConnect,#btnSend,#btnDemo,#btnMulti,.scen button,#btnCae");
+async function run(fn) {
+  if (busy) return; busy = true;
+  lockables().forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { errors.push(String(e && e.message || e)); console.error(e); }
+  finally { busy = false; lockables().forEach(b => b.disabled = false); document.querySelectorAll(".scen button").forEach(b => b.classList.remove("active")); }
+}
+$("btnConnect").onclick = () => run(async () => {
+  caption("Handshake", "Client and server swap public keys, derive the same secret, and expand it into two AES-256 keys.");
+  client.ch = null; await useMainConnection();
+});
+$("btnSend").onclick = () => run(async () => {
+  if (!await ensureConnected()) return;
+  caption("Normal message", "Encrypt, send, decrypt and acknowledge.");
+  await sendMessage($("msg").value.trim() || "Hello server");
+});
+$("msg").addEventListener("keydown", e => { if (e.key === "Enter") $("btnSend").click(); });
+document.querySelectorAll(".scen button").forEach(b => b.onclick = () => run(async () => { b.classList.add("active"); await SCEN[b.dataset.scn](); }));
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true"); speed = parseFloat(b.dataset.speed);
+});
+$("btnPause").onclick = () => { paused = !paused; $("btnPause").textContent = paused ? "Resume" : "Pause"; $("btnPause").setAttribute("aria-pressed", String(paused)); };
+$("btnReset").onclick = () => location.reload();
+$("btnMulti").onclick = () => run(async () => { caption("Concurrency", "Five clients connect together. Each gets its own worker thread and its own session keys."); await multi(); });
+$("btnCae").onclick = () => run(bruteForce);
+
+async function fullDemo() {
+  const steps = [
+    ["1 of 9", "Handshake", async () => { client.ch = null; await useMainConnection(); }],
+    ["2 of 9", "Normal messages", async () => { await sendMessage("Hello server, this is Alice"); await sendMessage("Sensor reading: temperature 27.4 C, humidity 61%"); }],
+    ["3 of 9", "ACK loss", SCEN.drop], ["4 of 9", "Tampering", SCEN.tamper], ["5 of 9", "Replay", SCEN.replay],
+    ["6 of 9", "Man in the middle", SCEN.mitm], ["7 of 9", "Denial of service", SCEN.dos], ["8 of 9", "Server down", SCEN.down],
+    ["9 of 9", "Concurrency", async () => { caption("Concurrency", "Five clients connect together, each with its own session keys."); document.querySelector(".multi").scrollIntoView({ behavior: AUTOTEST ? "auto" : "smooth", block: "center" }); await multi(); }],
+  ];
+  for (const [n, name, fn] of steps) {
+    caption("Step " + n, name);
+    await fn();
+    $("capStep").textContent = "Step " + n + " done";
+    await wait(900);
+  }
+  caption("Demo complete", `${stats.del} messages delivered, ${stats.ret} retransmissions, ${stats.rej} frames rejected, ${stats.atk} attacks blocked.`);
+  window.scrollTo({ top: 0, behavior: AUTOTEST ? "auto" : "smooth" });
+}
+$("btnDemo").onclick = () => run(fullDemo);
+
+/* ======================================================================
+   Start
+   ====================================================================== */
+(async () => {
+  await detectKx();
+  drawSizeChart(); drawKeyChart();
+  for (let s = 1; s <= 25; s++) { const d = document.createElement("div"); d.innerHTML = `<span>key ${String(s).padStart(2, " ")}</span>waiting`; d.style.color = "#8FA3B8"; $("shifts").appendChild(d); }
+  slog("INFO", "Server listening on 127.0.0.1:5050 | max 20 clients | ACK drop rate 0%");
+  $("buildInfo").textContent = "Pre-shared key loaded, " + PSK.length * 8 + " bits";
+  if (AUTOTEST) {
+    const out = document.createElement("pre"); out.id = "autotest"; document.body.appendChild(out);
+    try {
+      await run(async () => { await useMainConnection(); await sendMessage("Autotest message"); });
+      await run(fullDemo);
+      await run(bruteForce);
+    } catch (e) { errors.push(String(e)); }
+    out.textContent = "AUTOTEST DONE " + JSON.stringify({ stats, errors, kx: KX_LABEL, active: server.active });
+  }
+})();
+</script>
+</body>
+</html>

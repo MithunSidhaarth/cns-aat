@@ -1,0 +1,34 @@
+18:59:37 [main                  ] INFO  C server listening on 127.0.0.1:5062 | ACK drop rate 0%
+18:59:37 [main                  ] INFO  Accepted connection from 127.0.0.1:48828 | active clients: 1
+18:59:37 [Client-127.0.0.1:48828] INFO  Handshake complete | session d7091e1c | AES-256-GCM keys derived (X25519 + HKDF)
+18:59:37 [Client-127.0.0.1:48828] INFO  Encrypted frame received: 010000000000000000f50ffa8e35b098696b5cd0... (48 B)
+18:59:37 [Client-127.0.0.1:48828] WARN  INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.
+18:59:37 [Client-127.0.0.1:48828] INFO  Encrypted frame received: 010000000000000000f50ffa8f35b098696b5cd0... (48 B)
+18:59:37 [Client-127.0.0.1:48828] INFO  Decrypted message #0: "Pay 100 rupees to Alice"
+18:59:37 [Client-127.0.0.1:48828] INFO  Encrypted ACK sent: 020000000000000001acbd82b66cc97850873a6d... (70 B)
+18:59:37 [Client-127.0.0.1:48828] INFO  Client disconnected
+18:59:37 [Client-127.0.0.1:48828] INFO  Connection closed | active clients: 0
+18:59:37 [main                  ] INFO  Accepted connection from 127.0.0.1:48838 | active clients: 1
+18:59:37 [Client-127.0.0.1:48838] INFO  Handshake complete | session 366fd725 | AES-256-GCM keys derived (X25519 + HKDF)
+18:59:37 [Client-127.0.0.1:48838] INFO  Encrypted frame received: 010000000000000000549ed3e05efc06740e3a12... (38 B)
+18:59:37 [Client-127.0.0.1:48838] INFO  Decrypted message #0: "Open the door"
+18:59:37 [Client-127.0.0.1:48838] INFO  Encrypted ACK sent: 020000000000000000ccb82fa6d952688a494ec7... (70 B)
+18:59:37 [Client-127.0.0.1:48838] INFO  Encrypted frame received: 010000000000000001c9ba47da39639a9850b819... (39 B)
+18:59:37 [Client-127.0.0.1:48838] INFO  Decrypted message #1: "Close the door"
+18:59:37 [Client-127.0.0.1:48838] INFO  Encrypted ACK sent: 020000000000000001e96ac68fa45b933275c9bf... (70 B)
+18:59:37 [Client-127.0.0.1:48838] INFO  Encrypted frame received: 010000000000000000549ed3e05efc06740e3a12... (38 B)
+18:59:37 [Client-127.0.0.1:48838] WARN  REPLAY BLOCKED - sequence 0 rejected (expected 2)
+18:59:37 [Client-127.0.0.1:48838] INFO  Client disconnected
+18:59:37 [Client-127.0.0.1:48838] INFO  Connection closed | active clients: 0
+18:59:37 [main                  ] INFO  Accepted connection from 127.0.0.1:48854 | active clients: 1
+18:59:37 [Client-127.0.0.1:48854] INFO  Handshake complete | session c2e85511 | AES-256-GCM keys derived (X25519 + HKDF)
+18:59:37 [Client-127.0.0.1:48854] INFO  Encrypted frame received: 010000000000000000f6755c76dc3a8326f1dbb9... (55 B)
+18:59:37 [Client-127.0.0.1:48854] WARN  INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.
+18:59:37 [Client-127.0.0.1:48854] INFO  Client disconnected
+18:59:37 [Client-127.0.0.1:48854] INFO  Connection closed | active clients: 0
+18:59:37 [main                  ] INFO  Accepted connection from 127.0.0.1:48870 | active clients: 1
+18:59:37 [Client-127.0.0.1:48870] WARN  Protocol violation: bad handshake - connection closed
+18:59:37 [Client-127.0.0.1:48870] INFO  Connection closed | active clients: 0
+18:59:37 [main                  ] INFO  Accepted connection from 127.0.0.1:48880 | active clients: 1
+18:59:37 [Client-127.0.0.1:48880] WARN  Protocol violation: bad handshake - connection closed
+18:59:37 [Client-127.0.0.1:48880] INFO  Connection closed | active clients: 0

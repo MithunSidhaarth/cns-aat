@@ -1,0 +1,267 @@
+CNS AAT 2 - Cisco IOS configurations (paste each block into that device's CLI tab)
+Passwords used: enable secret Cisco@123, console Con@123, SSH user admin / Admin@123
+
+============================================================
+! R-DEV
+============================================================
+enable
+configure terminal
+hostname R-DEV
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+interface GigabitEthernet0/0
+ description LAN Development VLAN 10
+ ip address 192.168.10.1 255.255.255.128
+ no shutdown
+ exit
+interface Serial0/0/0
+ description WAN1 to R-PROD S0/0/0
+ ip address 192.168.10.225 255.255.255.252
+ clock rate 64000
+ no shutdown
+ exit
+interface Serial0/0/1
+ description WAN3 to R-ADM S0/0/1
+ ip address 192.168.10.233 255.255.255.252
+ clock rate 64000
+ no shutdown
+ exit
+ip dhcp excluded-address 192.168.10.1 192.168.10.2
+ip dhcp pool DEV
+ network 192.168.10.0 255.255.255.128
+ default-router 192.168.10.1
+ exit
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.127 area 0
+ network 192.168.10.224 0.0.0.3 area 0
+ network 192.168.10.232 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+ip domain-name xyz.local
+username admin secret Admin@123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark Only the Administrative LAN may SSH to routers
+access-list 10 permit 192.168.10.192 0.0.0.31
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exit
+end
+write memory
+
+============================================================
+! R-PROD
+============================================================
+enable
+configure terminal
+hostname R-PROD
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+interface GigabitEthernet0/0
+ description LAN Production VLAN 20
+ ip address 192.168.10.129 255.255.255.192
+ no shutdown
+ exit
+interface Serial0/0/0
+ description WAN1 to R-DEV S0/0/0
+ ip address 192.168.10.226 255.255.255.252
+ no shutdown
+ exit
+interface Serial0/0/1
+ description WAN2 to R-ADM S0/0/0
+ ip address 192.168.10.229 255.255.255.252
+ clock rate 64000
+ no shutdown
+ exit
+ip dhcp excluded-address 192.168.10.129 192.168.10.130
+ip dhcp pool PROD
+ network 192.168.10.128 255.255.255.192
+ default-router 192.168.10.129
+ exit
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.10.128 0.0.0.63 area 0
+ network 192.168.10.224 0.0.0.3 area 0
+ network 192.168.10.228 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+ip domain-name xyz.local
+username admin secret Admin@123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark Only the Administrative LAN may SSH to routers
+access-list 10 permit 192.168.10.192 0.0.0.31
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exit
+end
+write memory
+
+============================================================
+! R-ADM
+============================================================
+enable
+configure terminal
+hostname R-ADM
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+interface GigabitEthernet0/0
+ description LAN Administrative VLAN 30
+ ip address 192.168.10.193 255.255.255.224
+ no shutdown
+ exit
+interface Serial0/0/0
+ description WAN2 to R-PROD S0/0/1
+ ip address 192.168.10.230 255.255.255.252
+ no shutdown
+ exit
+interface Serial0/0/1
+ description WAN3 to R-DEV S0/0/1
+ ip address 192.168.10.234 255.255.255.252
+ no shutdown
+ exit
+ip dhcp excluded-address 192.168.10.193 192.168.10.194
+ip dhcp pool ADMIN
+ network 192.168.10.192 255.255.255.224
+ default-router 192.168.10.193
+ exit
+router ospf 1
+ router-id 3.3.3.3
+ network 192.168.10.192 0.0.0.31 area 0
+ network 192.168.10.228 0.0.0.3 area 0
+ network 192.168.10.232 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+ip domain-name xyz.local
+username admin secret Admin@123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark Only the Administrative LAN may SSH to routers
+access-list 10 permit 192.168.10.192 0.0.0.31
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exit
+end
+write memory
+
+============================================================
+! SW-DEV
+============================================================
+enable
+configure terminal
+hostname SW-DEV
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+vlan 10
+ name DEV
+ exit
+interface range fa0/1 - 24, gi0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface range fa0/4 - 24, gi0/2
+ shutdown
+ exit
+interface vlan 10
+ ip address 192.168.10.2 255.255.255.128
+ no shutdown
+ exit
+ip default-gateway 192.168.10.1
+end
+write memory
+
+============================================================
+! SW-PROD
+============================================================
+enable
+configure terminal
+hostname SW-PROD
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+vlan 20
+ name PROD
+ exit
+interface range fa0/1 - 24, gi0/1 - 2
+ switchport mode access
+ switchport access vlan 20
+ exit
+interface range fa0/4 - 24, gi0/2
+ shutdown
+ exit
+interface vlan 20
+ ip address 192.168.10.130 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 192.168.10.129
+end
+write memory
+
+============================================================
+! SW-ADM
+============================================================
+enable
+configure terminal
+hostname SW-ADM
+no ip domain-lookup
+enable secret Cisco@123
+service password-encryption
+banner motd #Authorized access only - XYZ Company#
+line console 0
+ password Con@123
+ login
+ exit
+vlan 30
+ name ADMIN
+ exit
+interface range fa0/1 - 24, gi0/1 - 2
+ switchport mode access
+ switchport access vlan 30
+ exit
+interface range fa0/4 - 24, gi0/2
+ shutdown
+ exit
+interface vlan 30
+ ip address 192.168.10.194 255.255.255.224
+ no shutdown
+ exit
+ip default-gateway 192.168.10.193
+end
+write memory
+

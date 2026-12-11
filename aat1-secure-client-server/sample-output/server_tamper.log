@@ -1,0 +1,23 @@
+18:57:57 [main                  ] INFO  Server listening on 127.0.0.1:5050 | max 20 clients | ACK drop rate 0%
+18:58:00 [main                  ] INFO  Accepted connection from 127.0.0.1:37226 | active clients: 1
+18:58:00 [Client-127.0.0.1:37226] INFO  Handshake complete | session 1b7d0395 | AES-256-GCM keys derived (X25519 + HKDF)
+18:58:00 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 010000000000000000e76aaa8d47b016b44359d8... (50 B)
+18:58:00 [Client-127.0.0.1:37226] WARN  INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.
+18:58:00 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 010000000000000000e76aaa8d47b016b44359d8... (50 B)
+18:58:00 [Client-127.0.0.1:37226] INFO  Decrypted message #0: "Hello server, this is Eve"
+18:58:00 [Client-127.0.0.1:37226] INFO  Encrypted ACK sent: 02000000000000000184803ebe05e666567c809f... (70 B)
+18:58:01 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 0100000000000000018ea09dc1143d0cbb9c207d... (73 B)
+18:58:01 [Client-127.0.0.1:37226] INFO  Decrypted message #1: "Sensor reading: temperature 27.4 C, humidity 61%"
+18:58:01 [Client-127.0.0.1:37226] INFO  Encrypted ACK sent: 02000000000000000288f3f0aafb6fa9a80a19d0... (70 B)
+18:58:01 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 010000000000000002cbe361ac9f7a26dc56512f... (54 B)
+18:58:01 [Client-127.0.0.1:37226] INFO  Decrypted message #2: "Transfer order #4471 approved"
+18:58:01 [Client-127.0.0.1:37226] INFO  Encrypted ACK sent: 02000000000000000325ab43e4ad2d96a4f5d1e8... (70 B)
+18:58:02 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 01000000000000000380acd98ec0c7ae5d9fc718... (66 B)
+18:58:02 [Client-127.0.0.1:37226] INFO  Decrypted message #3: "Symbols survive too: @#$%^&*() {} [] <> ~"
+18:58:02 [Client-127.0.0.1:37226] INFO  Encrypted ACK sent: 020000000000000004222d46095c869a2b443976... (70 B)
+18:58:02 [Client-127.0.0.1:37226] INFO  Encrypted frame received: 010000000000000004651c3db41829aca9278da2... (32 B)
+18:58:02 [Client-127.0.0.1:37226] INFO  Decrypted message #4: "Goodbye"
+18:58:02 [Client-127.0.0.1:37226] INFO  Encrypted ACK sent: 020000000000000005db6f9f82276a1e2e3d1d68... (70 B)
+18:58:02 [Client-127.0.0.1:37226] INFO  Client disconnected
+18:58:02 [Client-127.0.0.1:37226] INFO  Connection closed | active clients: 0
+18:58:02 [shutdown              ] INFO  Shutting down. clients=1 messages=5 rejected=1 acksDropped=0

@@ -1,0 +1,19 @@
+18:57:28 [main                  ] INFO  [Bob] Connected to 127.0.0.1:5051
+18:57:28 [main                  ] INFO  [Bob] Handshake complete | session 18306210 | AES-256-GCM keys derived
+18:57:28 [main                  ] INFO  [Bob] Plaintext  #0: "Hello server, this is Bob"
+18:57:28 [main                  ] INFO  [Bob] Ciphertext #0: 010000000000000000fd1f0f34f19a2fa61b8cc1... (50 B)
+18:57:28 [main                  ] INFO  [Bob] ACK decrypted: "ACK seq=0 sha256=373e8b80886f4d70 at=18:57:28"
+18:57:28 [main                  ] INFO  [Bob] Plaintext  #1: "Sensor reading: temperature 27.4 C, humidity 61%"
+18:57:28 [main                  ] INFO  [Bob] Ciphertext #1: 010000000000000001136ba2882b7e6305091721... (73 B)
+18:57:28 [main                  ] INFO  [Bob] ACK decrypted: "ACK seq=1 sha256=5cf174ce78c39673 at=18:57:28"
+18:57:29 [main                  ] INFO  [Bob] Plaintext  #2: "Transfer order #4471 approved"
+18:57:29 [main                  ] INFO  [Bob] Ciphertext #2: 010000000000000002ef6ffa4d38d3917fb31e0b... (54 B)
+18:57:29 [main                  ] INFO  [Bob] ACK decrypted: "ACK seq=2 sha256=026089de711709b2 at=18:57:29"
+18:57:29 [main                  ] INFO  [Bob] Plaintext  #3: "Symbols survive too: @#$%^&*() {} [] <> ~"
+18:57:29 [main                  ] INFO  [Bob] Ciphertext #3: 01000000000000000352453d6d41480fc096c0d9... (66 B)
+18:57:29 [main                  ] INFO  [Bob] ACK decrypted: "ACK seq=3 sha256=0ba2b32cedc09186 at=18:57:29"
+18:57:30 [main                  ] INFO  [Bob] Plaintext  #4: "Goodbye"
+18:57:30 [main                  ] INFO  [Bob] Ciphertext #4: 0100000000000000043985928eb54a2e68b6d2ff... (32 B)
+18:57:30 [main                  ] INFO  [Bob] ACK decrypted: "ACK seq=4 sha256=c015ad6ddaf8bb50 at=18:57:30"
+18:57:30 [main                  ] INFO  [Bob] Demo finished: 5/5 acknowledged
+18:57:30 [main                  ] INFO  [Bob] Disconnected

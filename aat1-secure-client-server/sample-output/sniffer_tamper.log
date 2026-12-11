@@ -1,0 +1,58 @@
+Sniffer listening on 5051, forwarding to 5050  [TAMPER MODE: will flip a bit in the first message]
+
+[SERVER -> CLIENT] frame 1, 36 bytes, handshake (public key, not secret)
+  hex  : 434e5331ccc5bc3bd658bf916b59f78d4f9cfd3d... (36 B)
+  text : CNS1...;.X..kY..O..=.....1.A........
+
+[CLIENT -> SERVER] frame 1, 36 bytes, handshake (public key, not secret)
+  hex  : 434e5331dd3ac96a5c2a9b1303487b4a3761d618... (36 B)
+  text : CNS1.:.j\*...H{J7a.....?P%N..b.b".Y/
+
+[CLIENT -> SERVER] frame 2, 50 bytes, encrypted frame
+  hex  : 010000000000000000e76aaa8d47b016b44359d8... (50 B)
+  text : ..........j..G...CY.]..V..GN{.....E.5..&..%.^6..
+  >>> TAMPERED: flipped 1 bit before forwarding <<<
+
+[SERVER -> CLIENT] frame 2, 59 bytes, encrypted frame
+  hex  : 030000000000000000b0ff6c0e44f73a187d350c... (59 B)
+  text : ...........l.D.:.}5.Z......!.C.hH.....N..J......
+
+[CLIENT -> SERVER] frame 3, 50 bytes, encrypted frame
+  hex  : 010000000000000000e76aaa8d47b016b44359d8... (50 B)
+  text : ..........j..G...CY.]..V..GN{.....E.5..&..%.^6..
+
+[SERVER -> CLIENT] frame 3, 70 bytes, encrypted frame
+  hex  : 02000000000000000184803ebe05e666567c809f... (70 B)
+  text : ...........>...fV|..5.+..$yo&-..!.]..._.....X...
+
+[CLIENT -> SERVER] frame 4, 73 bytes, encrypted frame
+  hex  : 0100000000000000018ea09dc1143d0cbb9c207d... (73 B)
+  text : ..............=... }...bv.&f..OZ.oe)[..@....Ju<H
+
+[SERVER -> CLIENT] frame 4, 70 bytes, encrypted frame
+  hex  : 02000000000000000288f3f0aafb6fa9a80a19d0... (70 B)
+  text : ..............o.....y..A..>..Y...v..Y.D[:.N.<7..
+
+[CLIENT -> SERVER] frame 5, 54 bytes, encrypted frame
+  hex  : 010000000000000002cbe361ac9f7a26dc56512f... (54 B)
+  text : ...........a..z&.VQ/cs.....I.~.;.HyJ....2....aZq
+
+[SERVER -> CLIENT] frame 5, 70 bytes, encrypted frame
+  hex  : 02000000000000000325ab43e4ad2d96a4f5d1e8... (70 B)
+  text : .........%.C..-........N.....[w{.61......q..m...
+
+[CLIENT -> SERVER] frame 6, 66 bytes, encrypted frame
+  hex  : 01000000000000000380acd98ec0c7ae5d9fc718... (66 B)
+  text : ................]......2.2..I.|!.T.........}G.Zz
+
+[SERVER -> CLIENT] frame 6, 70 bytes, encrypted frame
+  hex  : 020000000000000004222d46095c869a2b443976... (70 B)
+  text : ........."-F.\..+D9v4......j....~0d.,....CW....*
+
+[CLIENT -> SERVER] frame 7, 32 bytes, encrypted frame
+  hex  : 010000000000000004651c3db41829aca9278da2... (32 B)
+  text : .........e.=..)..'...8..eF...lL'
+
+[SERVER -> CLIENT] frame 7, 70 bytes, encrypted frame
+  hex  : 020000000000000005db6f9f82276a1e2e3d1d68... (70 B)
+  text : ..........o..'j..=.h...(...>@.5\..S..s.....UH-*m

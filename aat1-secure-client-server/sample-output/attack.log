@@ -1,0 +1,25 @@
+
+========== 1. TAMPERING: flip one bit of the ciphertext ==========
+  Genuine : 01000000000000000096a3919ec2a75f4dece9b2... (48 B)
+  Tampered: 01000000000000000096a3919fc2a75f4dece9b2... (48 B)
+  Server replied: "NACK reason=integrity-check-failed"
+  Now sending the genuine frame:
+  Server replied: "ACK seq=0 sha256=6da7bff7b7a4e9aa at=18:57:27"
+
+========== 2. REPLAY: capture a valid frame and send it again ==========
+  Server replied: "ACK seq=0 sha256=faa2ecb7dcfdf8b6 at=18:57:27"
+  Server replied: "ACK seq=1 sha256=1d1a1f377e6a33df at=18:57:27"
+  Replaying captured frame #0 ("Open the door")...
+  Server replied: "NACK reason=replay-detected"
+
+========== 3. MAN-IN-THE-MIDDLE: attacker does not know the pre-shared key ==========
+  Handshake completed, but the derived keys are different.
+  Server replied with a frame we CANNOT decrypt - we do not hold the real keys.
+
+========== 4. DENIAL OF SERVICE: header claims a 2 GB frame ==========
+  Server refused the frame and closed the connection (no memory allocated).
+
+========== 5. MALFORMED HANDSHAKE: random bytes instead of a public key ==========
+  Server rejected the handshake and closed the connection.
+
+All five attacks were detected. The server is still running and serving other clients.

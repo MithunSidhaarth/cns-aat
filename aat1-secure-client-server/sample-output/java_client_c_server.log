@@ -1,0 +1,19 @@
+18:59:34 [main                  ] INFO  [Java-Client] Connected to 127.0.0.1:5061
+18:59:34 [main                  ] INFO  [Java-Client] Handshake complete | session d2466890 | AES-256-GCM keys derived
+18:59:34 [main                  ] INFO  [Java-Client] Plaintext  #0: "Hello server, this is Java-Client"
+18:59:34 [main                  ] INFO  [Java-Client] Ciphertext #0: 01000000000000000041735f347c51d988a6354c... (58 B)
+18:59:34 [main                  ] INFO  [Java-Client] ACK decrypted: "ACK seq=0 sha256=2327b6d985fef559 at=18:59:34"
+18:59:35 [main                  ] INFO  [Java-Client] Plaintext  #1: "Sensor reading: temperature 27.4 C, humidity 61%"
+18:59:35 [main                  ] INFO  [Java-Client] Ciphertext #1: 010000000000000001d2d161b11edc8365e3f687... (73 B)
+18:59:35 [main                  ] INFO  [Java-Client] ACK decrypted: "ACK seq=1 sha256=5cf174ce78c39673 at=18:59:35"
+18:59:35 [main                  ] INFO  [Java-Client] Plaintext  #2: "Transfer order #4471 approved"
+18:59:35 [main                  ] INFO  [Java-Client] Ciphertext #2: 010000000000000002c9d8667cb80f120b5ee4e8... (54 B)
+18:59:35 [main                  ] INFO  [Java-Client] ACK decrypted: "ACK seq=2 sha256=026089de711709b2 at=18:59:35"
+18:59:36 [main                  ] INFO  [Java-Client] Plaintext  #3: "Symbols survive too: @#$%^&*() {} [] <> ~"
+18:59:36 [main                  ] INFO  [Java-Client] Ciphertext #3: 010000000000000003f7792ee570a113efa86626... (66 B)
+18:59:36 [main                  ] INFO  [Java-Client] ACK decrypted: "ACK seq=3 sha256=0ba2b32cedc09186 at=18:59:36"
+18:59:36 [main                  ] INFO  [Java-Client] Plaintext  #4: "Goodbye"
+18:59:36 [main                  ] INFO  [Java-Client] Ciphertext #4: 01000000000000000406a1ca18735e483f9c5f1e... (32 B)
+18:59:36 [main                  ] INFO  [Java-Client] ACK decrypted: "ACK seq=4 sha256=c015ad6ddaf8bb50 at=18:59:36"
+18:59:37 [main                  ] INFO  [Java-Client] Demo finished: 5/5 acknowledged
+18:59:37 [main                  ] INFO  [Java-Client] Disconnected

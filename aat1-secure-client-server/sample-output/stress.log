@@ -1,0 +1,66 @@
+18:57:17 [Client-1              ] INFO  [Client-1] Connected to 127.0.0.1:5050
+18:57:17 [Client-4              ] INFO  [Client-4] Connected to 127.0.0.1:5050
+18:57:17 [Client-3              ] INFO  [Client-3] Connected to 127.0.0.1:5050
+18:57:17 [Client-2              ] INFO  [Client-2] Connected to 127.0.0.1:5050
+18:57:17 [Client-5              ] INFO  [Client-5] Connected to 127.0.0.1:5050
+18:57:17 [Client-2              ] INFO  [Client-2] Handshake complete | session 5c718f3e | AES-256-GCM keys derived
+18:57:17 [Client-5              ] INFO  [Client-5] Handshake complete | session 3f19d2f4 | AES-256-GCM keys derived
+18:57:17 [Client-3              ] INFO  [Client-3] Handshake complete | session fef05cbc | AES-256-GCM keys derived
+18:57:17 [Client-1              ] INFO  [Client-1] Handshake complete | session b8c2cf85 | AES-256-GCM keys derived
+18:57:17 [Client-4              ] INFO  [Client-4] Handshake complete | session 85a24366 | AES-256-GCM keys derived
+18:57:17 [Client-1              ] INFO  [Client-1] Plaintext  #0: "Client-1 message 1 of 3"
+18:57:17 [Client-3              ] INFO  [Client-3] Plaintext  #0: "Client-3 message 1 of 3"
+18:57:17 [Client-1              ] INFO  [Client-1] Ciphertext #0: 010000000000000000986f79fc9a4313334f7f45... (48 B)
+18:57:17 [Client-4              ] INFO  [Client-4] Plaintext  #0: "Client-4 message 1 of 3"
+18:57:17 [Client-3              ] INFO  [Client-3] Ciphertext #0: 010000000000000000067815e3df3362453b7455... (48 B)
+18:57:17 [Client-2              ] INFO  [Client-2] Plaintext  #0: "Client-2 message 1 of 3"
+18:57:17 [Client-5              ] INFO  [Client-5] Plaintext  #0: "Client-5 message 1 of 3"
+18:57:17 [Client-2              ] INFO  [Client-2] Ciphertext #0: 0100000000000000003c6d32a6a78696e5bdba25... (48 B)
+18:57:17 [Client-5              ] INFO  [Client-5] Ciphertext #0: 010000000000000000993b32d3c9da63d280ba9b... (48 B)
+18:57:17 [Client-4              ] INFO  [Client-4] Ciphertext #0: 010000000000000000c0e11207b97777d18dbb9e... (48 B)
+18:57:17 [Client-3              ] INFO  [Client-3] ACK decrypted: "ACK seq=0 sha256=b251766b32359500 at=18:57:17"
+18:57:17 [Client-2              ] INFO  [Client-2] ACK decrypted: "ACK seq=0 sha256=cb345b4920608fc6 at=18:57:17"
+18:57:17 [Client-2              ] INFO  [Client-2] Plaintext  #1: "Client-2 message 2 of 3"
+18:57:17 [Client-2              ] INFO  [Client-2] Ciphertext #1: 0100000000000000015ab246150a1d566f1dd2ec... (48 B)
+18:57:17 [Client-5              ] INFO  [Client-5] ACK decrypted: "ACK seq=0 sha256=89298e497459074e at=18:57:17"
+18:57:17 [Client-5              ] INFO  [Client-5] Plaintext  #1: "Client-5 message 2 of 3"
+18:57:17 [Client-5              ] INFO  [Client-5] Ciphertext #1: 010000000000000001eea7755745b91435a48086... (48 B)
+18:57:17 [Client-3              ] INFO  [Client-3] Plaintext  #1: "Client-3 message 2 of 3"
+18:57:17 [Client-1              ] INFO  [Client-1] ACK decrypted: "ACK seq=0 sha256=47ea973024daa307 at=18:57:17"
+18:57:17 [Client-1              ] INFO  [Client-1] Plaintext  #1: "Client-1 message 2 of 3"
+18:57:17 [Client-3              ] INFO  [Client-3] Ciphertext #1: 010000000000000001080065237cf1ebf8e7905a... (48 B)
+18:57:17 [Client-1              ] INFO  [Client-1] Ciphertext #1: 0100000000000000012ec98ea5ea85260364dbb0... (48 B)
+18:57:17 [Client-2              ] INFO  [Client-2] ACK decrypted: "ACK seq=1 sha256=4e5564601004d329 at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] ACK decrypted: "ACK seq=0 sha256=b6441d8a2f93a0e3 at=18:57:17"
+18:57:17 [Client-2              ] INFO  [Client-2] Plaintext  #2: "Client-2 message 3 of 3"
+18:57:17 [Client-3              ] INFO  [Client-3] ACK decrypted: "ACK seq=1 sha256=48ad41d09350e2d9 at=18:57:17"
+18:57:17 [Client-2              ] INFO  [Client-2] Ciphertext #2: 010000000000000002e435d87d391845ae56c78e... (48 B)
+18:57:17 [Client-3              ] INFO  [Client-3] Plaintext  #2: "Client-3 message 3 of 3"
+18:57:17 [Client-5              ] INFO  [Client-5] ACK decrypted: "ACK seq=1 sha256=eb373748ddae543e at=18:57:17"
+18:57:17 [Client-5              ] INFO  [Client-5] Plaintext  #2: "Client-5 message 3 of 3"
+18:57:17 [Client-3              ] INFO  [Client-3] Ciphertext #2: 010000000000000002bb627c55eac9921c8d32db... (48 B)
+18:57:17 [Client-2              ] INFO  [Client-2] ACK decrypted: "ACK seq=2 sha256=1271c8f79897bee6 at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] Plaintext  #1: "Client-4 message 2 of 3"
+18:57:17 [Client-1              ] INFO  [Client-1] ACK decrypted: "ACK seq=1 sha256=fa73782973b12593 at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] Ciphertext #1: 0100000000000000010a7bacf6aacb0c57f36b71... (48 B)
+18:57:17 [Client-5              ] INFO  [Client-5] Ciphertext #2: 010000000000000002ff7505153d4a3ff1d1cff7... (48 B)
+18:57:17 [Client-1              ] INFO  [Client-1] Plaintext  #2: "Client-1 message 3 of 3"
+18:57:17 [Client-1              ] INFO  [Client-1] Ciphertext #2: 0100000000000000028ea4f1fabfa12b5c5e571e... (48 B)
+18:57:17 [Client-4              ] INFO  [Client-4] ACK decrypted: "ACK seq=1 sha256=9a757dc0bb0ed0fc at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] Plaintext  #2: "Client-4 message 3 of 3"
+18:57:17 [Client-5              ] INFO  [Client-5] ACK decrypted: "ACK seq=2 sha256=5a29c47394eb50d5 at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] Ciphertext #2: 01000000000000000287d32318a0e0538dbc1bf8... (48 B)
+18:57:17 [Client-1              ] INFO  [Client-1] ACK decrypted: "ACK seq=2 sha256=4ff00c2d90975cd1 at=18:57:17"
+18:57:17 [Client-3              ] INFO  [Client-3] ACK decrypted: "ACK seq=2 sha256=edcf2dcf1c88f283 at=18:57:17"
+18:57:17 [Client-4              ] INFO  [Client-4] ACK decrypted: "ACK seq=2 sha256=1b3dbb1385efa834 at=18:57:17"
+
++-----------+----------+-------------+-----------+
+| Client    | Session  | ACKed       | Time      |
++-----------+----------+-------------+-----------+
+| Client-1  | b8c2cf85 |    3 / 3    |    151 ms |
+| Client-2  | 5c718f3e |    3 / 3    |    138 ms |
+| Client-3  | fef05cbc |    3 / 3    |    155 ms |
+| Client-4  | 85a24366 |    3 / 3    |    157 ms |
+| Client-5  | 3f19d2f4 |    3 / 3    |    151 ms |
++-----------+----------+-------------+-----------+
+5 clients ran concurrently, each with its own session key. Total time 170 ms. Failures: 0

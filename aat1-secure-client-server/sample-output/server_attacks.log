@@ -1,0 +1,54 @@
+18:57:25 [main                  ] INFO  Server listening on 127.0.0.1:5050 | max 20 clients | ACK drop rate 0%
+18:57:27 [main                  ] INFO  Accepted connection from 127.0.0.1:48956 | active clients: 1
+18:57:27 [Client-127.0.0.1:48956] INFO  Handshake complete | session 08f828ee | AES-256-GCM keys derived (X25519 + HKDF)
+18:57:27 [Client-127.0.0.1:48956] INFO  Encrypted frame received: 01000000000000000096a3919fc2a75f4dece9b2... (48 B)
+18:57:27 [Client-127.0.0.1:48956] WARN  INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.
+18:57:27 [Client-127.0.0.1:48956] INFO  Encrypted frame received: 01000000000000000096a3919ec2a75f4dece9b2... (48 B)
+18:57:27 [Client-127.0.0.1:48956] INFO  Decrypted message #0: "Pay 100 rupees to Alice"
+18:57:27 [Client-127.0.0.1:48956] INFO  Encrypted ACK sent: 02000000000000000136884bb6adee2253029988... (70 B)
+18:57:27 [Client-127.0.0.1:48956] INFO  Client disconnected
+18:57:27 [main                  ] INFO  Accepted connection from 127.0.0.1:48970 | active clients: 2
+18:57:27 [Client-127.0.0.1:48956] INFO  Connection closed | active clients: 1
+18:57:27 [Client-127.0.0.1:48970] INFO  Handshake complete | session 57e8b3ea | AES-256-GCM keys derived (X25519 + HKDF)
+18:57:27 [Client-127.0.0.1:48970] INFO  Encrypted frame received: 0100000000000000008be53291308412b611cf52... (38 B)
+18:57:27 [Client-127.0.0.1:48970] INFO  Decrypted message #0: "Open the door"
+18:57:27 [Client-127.0.0.1:48970] INFO  Encrypted ACK sent: 0200000000000000007842e05a8eec05d0045254... (70 B)
+18:57:27 [Client-127.0.0.1:48970] INFO  Encrypted frame received: 0100000000000000014ebb73d3fb01410e08366e... (39 B)
+18:57:27 [Client-127.0.0.1:48970] INFO  Decrypted message #1: "Close the door"
+18:57:27 [Client-127.0.0.1:48970] INFO  Encrypted ACK sent: 020000000000000001906f2bf878c1a1ec887d7d... (70 B)
+18:57:27 [Client-127.0.0.1:48970] INFO  Encrypted frame received: 0100000000000000008be53291308412b611cf52... (38 B)
+18:57:27 [Client-127.0.0.1:48970] WARN  REPLAY BLOCKED - sequence 0 rejected (expected 2)
+18:57:27 [Client-127.0.0.1:48970] INFO  Client disconnected
+18:57:27 [Client-127.0.0.1:48970] INFO  Connection closed | active clients: 0
+18:57:27 [main                  ] INFO  Accepted connection from 127.0.0.1:48978 | active clients: 1
+18:57:27 [Client-127.0.0.1:48978] INFO  Handshake complete | session 83defd83 | AES-256-GCM keys derived (X25519 + HKDF)
+18:57:27 [Client-127.0.0.1:48978] INFO  Encrypted frame received: 010000000000000000cea432e4ac2b9d1c606679... (55 B)
+18:57:27 [Client-127.0.0.1:48978] WARN  INTEGRITY CHECK FAILED - frame tampered or wrong key. Rejected.
+18:57:27 [main                  ] INFO  Accepted connection from 127.0.0.1:48982 | active clients: 2
+18:57:27 [Client-127.0.0.1:48978] INFO  Client disconnected
+18:57:27 [Client-127.0.0.1:48978] INFO  Connection closed | active clients: 1
+18:57:27 [Client-127.0.0.1:48982] WARN  Protocol violation: illegal frame length 2147483647 - connection closed
+18:57:27 [Client-127.0.0.1:48982] INFO  Connection closed | active clients: 0
+18:57:27 [main                  ] INFO  Accepted connection from 127.0.0.1:48990 | active clients: 1
+18:57:27 [Client-127.0.0.1:48990] WARN  Protocol violation: bad handshake from peer - connection closed
+18:57:27 [Client-127.0.0.1:48990] INFO  Connection closed | active clients: 0
+18:57:28 [main                  ] INFO  Accepted connection from 127.0.0.1:48998 | active clients: 1
+18:57:28 [Client-127.0.0.1:48998] INFO  Handshake complete | session 18306210 | AES-256-GCM keys derived (X25519 + HKDF)
+18:57:28 [Client-127.0.0.1:48998] INFO  Encrypted frame received: 010000000000000000fd1f0f34f19a2fa61b8cc1... (50 B)
+18:57:28 [Client-127.0.0.1:48998] INFO  Decrypted message #0: "Hello server, this is Bob"
+18:57:28 [Client-127.0.0.1:48998] INFO  Encrypted ACK sent: 020000000000000000c4e1433c1be67af247d8dc... (70 B)
+18:57:28 [Client-127.0.0.1:48998] INFO  Encrypted frame received: 010000000000000001136ba2882b7e6305091721... (73 B)
+18:57:28 [Client-127.0.0.1:48998] INFO  Decrypted message #1: "Sensor reading: temperature 27.4 C, humidity 61%"
+18:57:28 [Client-127.0.0.1:48998] INFO  Encrypted ACK sent: 0200000000000000012c929fc78797fff164403a... (70 B)
+18:57:29 [Client-127.0.0.1:48998] INFO  Encrypted frame received: 010000000000000002ef6ffa4d38d3917fb31e0b... (54 B)
+18:57:29 [Client-127.0.0.1:48998] INFO  Decrypted message #2: "Transfer order #4471 approved"
+18:57:29 [Client-127.0.0.1:48998] INFO  Encrypted ACK sent: 0200000000000000022696e0bf56e1bb66bda96b... (70 B)
+18:57:29 [Client-127.0.0.1:48998] INFO  Encrypted frame received: 01000000000000000352453d6d41480fc096c0d9... (66 B)
+18:57:29 [Client-127.0.0.1:48998] INFO  Decrypted message #3: "Symbols survive too: @#$%^&*() {} [] <> ~"
+18:57:29 [Client-127.0.0.1:48998] INFO  Encrypted ACK sent: 0200000000000000037d3ba95add8788f46fcb08... (70 B)
+18:57:30 [Client-127.0.0.1:48998] INFO  Encrypted frame received: 0100000000000000043985928eb54a2e68b6d2ff... (32 B)
+18:57:30 [Client-127.0.0.1:48998] INFO  Decrypted message #4: "Goodbye"
+18:57:30 [Client-127.0.0.1:48998] INFO  Encrypted ACK sent: 020000000000000004e8cab17ec1174066bc3447... (70 B)
+18:57:30 [Client-127.0.0.1:48998] INFO  Client disconnected
+18:57:30 [Client-127.0.0.1:48998] INFO  Connection closed | active clients: 0
+18:57:35 [shutdown              ] INFO  Shutting down. clients=6 messages=8 rejected=3 acksDropped=0

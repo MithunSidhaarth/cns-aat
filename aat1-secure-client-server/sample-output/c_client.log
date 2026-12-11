@@ -1,0 +1,13 @@
+18:59:33 [C-Client              ] INFO  Connected to 127.0.0.1:5060
+18:59:33 [C-Client              ] INFO  Handshake complete | session 582c5e9d | AES-256-GCM keys derived
+18:59:33 [C-Client              ] INFO  Plaintext  #0: "Hello from the C client"
+18:59:33 [C-Client              ] INFO  Ciphertext #0: 0100000000000000007326009e11c8efdbdfbc0d... (48 B)
+18:59:33 [C-Client              ] INFO  ACK decrypted: "ACK seq=0 sha256=5c2f9515c27e63c8 at=18:59:33"
+18:59:33 [C-Client              ] INFO  Plaintext  #1: "C and Java speak the same protocol"
+18:59:33 [C-Client              ] INFO  Ciphertext #1: 0100000000000000010697c7dbbfc253c4239ba3... (59 B)
+18:59:33 [C-Client              ] INFO  ACK decrypted: "ACK seq=1 sha256=f021d12884345135 at=18:59:33"
+18:59:33 [C-Client              ] INFO  Plaintext  #2: "Goodbye"
+18:59:33 [C-Client              ] INFO  Ciphertext #2: 01000000000000000288d73e513538f1a7747050... (32 B)
+18:59:34 [C-Client              ] INFO  ACK decrypted: "ACK seq=2 sha256=c015ad6ddaf8bb50 at=18:59:34"
+18:59:34 [C-Client              ] INFO  Demo finished: 3/3 acknowledged
+18:59:34 [C-Client              ] INFO  Disconnected

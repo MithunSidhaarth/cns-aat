@@ -1,0 +1,49 @@
+Sniffer listening on 5051, forwarding to 5050
+
+[SERVER -> CLIENT] frame 1, 36 bytes, handshake (public key, not secret)
+  hex  : 434e5331dc41f50c9fc3e9f65a893ec40efb87df... (36 B)
+  text : CNS1.A......Z.>.....l.}.....A.27.y.L
+
+[CLIENT -> SERVER] frame 1, 36 bytes, handshake (public key, not secret)
+  hex  : 434e5331d987976c11032baab18e848efbb835a7... (36 B)
+  text : CNS1...l..+.......5.6..+.6{.~.....3R
+
+[CLIENT -> SERVER] frame 2, 50 bytes, encrypted frame
+  hex  : 010000000000000000fd1f0f34f19a2fa61b8cc1... (50 B)
+  text : ............4../....zl/......\N3N..0..M}...."..H
+
+[SERVER -> CLIENT] frame 2, 70 bytes, encrypted frame
+  hex  : 020000000000000000c4e1433c1be67af247d8dc... (70 B)
+  text : ...........C<..z.G.....w<S..]R.().....a.Y...#\.+
+
+[CLIENT -> SERVER] frame 3, 73 bytes, encrypted frame
+  hex  : 010000000000000001136ba2882b7e6305091721... (73 B)
+  text : ..........k..+~c...!.'..\...O..w.C......^..Sn...
+
+[SERVER -> CLIENT] frame 3, 70 bytes, encrypted frame
+  hex  : 0200000000000000012c929fc78797fff164403a... (70 B)
+  text : .........,.......d@:NT.\.7.d.f.,...v!7.,.<X...."
+
+[CLIENT -> SERVER] frame 4, 54 bytes, encrypted frame
+  hex  : 010000000000000002ef6ffa4d38d3917fb31e0b... (54 B)
+  text : ..........o.M8......9O.....k...'...Z............
+
+[SERVER -> CLIENT] frame 4, 70 bytes, encrypted frame
+  hex  : 0200000000000000022696e0bf56e1bb66bda96b... (70 B)
+  text : .........&...V..f..ku`..h.o\.... .!.._...M3..._U
+
+[CLIENT -> SERVER] frame 5, 66 bytes, encrypted frame
+  hex  : 01000000000000000352453d6d41480fc096c0d9... (66 B)
+  text : .........RE=mAH......KU...r.,.~.m%t..?.@!...k...
+
+[SERVER -> CLIENT] frame 5, 70 bytes, encrypted frame
+  hex  : 0200000000000000037d3ba95add8788f46fcb08... (70 B)
+  text : .........};.Z....o........$.At#.....P.UK.YD....1
+
+[CLIENT -> SERVER] frame 6, 32 bytes, encrypted frame
+  hex  : 0100000000000000043985928eb54a2e68b6d2ff... (32 B)
+  text : .........9....J.h...B:E.0"...9..
+
+[SERVER -> CLIENT] frame 6, 70 bytes, encrypted frame
+  hex  : 020000000000000004e8cab17ec1174066bc3447... (70 B)
+  text : ............~..@f.4G.0y.\...1r.Tl).G. Cah"....2.

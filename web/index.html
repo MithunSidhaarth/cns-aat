@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNS AAT simulations · Computer Networks 24AM5PCCNS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1B2733;--navy:#1F3A5F;--steel:#4F6D8A;--mist:#8FA3B8;--paper:#F6F5F1;--rule:#D9D6CE;--copper:#B5562F;--sage:#2E6B4F}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:56px 32px 72px}
+  .eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--steel);text-transform:uppercase}
+  h1{font-size:34px;line-height:1.2;margin:14px 0 12px;font-weight:600;color:var(--navy)}
+  .lead{max-width:720px;color:#3d4a57;font-size:16px;margin:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+  a.card{display:block;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:28px;text-decoration:none;color:inherit;transition:border-color .15s}
+  a.card:hover{border-color:var(--navy)}
+  .tag{display:inline-block;font:500 12px/1 "IBM Plex Mono",monospace;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;color:var(--steel)}
+  .card h2{margin:18px 0 8px;font-size:21px;font-weight:600;color:var(--ink)}
+  .card p{margin:0 0 18px;color:#46525e}
+  .stats{display:flex;gap:28px;border-top:1px solid var(--rule);padding-top:16px}
+  .stats b{display:block;font-size:20px;font-weight:600;color:var(--navy)}
+  .stats span{font-size:12.5px;color:#5b6773}
+  .stats .hl b{color:var(--copper)}
+  .go{margin-top:20px;font-weight:500;color:var(--navy)}
+  .go:after{content:" \2192"}
+  footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:18px;font-size:13px;color:#5b6773;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer a{color:var(--navy)}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Computer Networks · 24AM5PCCNS · Alternative Assessment Tasks</div>
+  <h1>Interactive simulations for both CNS AATs</h1>
+  <p class="lead">Two working models of the assignments: a secure client and server protocol that really encrypts every frame in your browser, and the XYZ company network with a hop by hop packet tracer, live OSPF routing and the VLSM plan.</p>
+
+  <div class="grid">
+    <a class="card" href="aat1/">
+      <span class="tag">AAT 1 · Client and server</span>
+      <h2>Secure client-server protocol</h2>
+      <p>TCP framing, an X25519 handshake, HKDF key derivation and AES-256-GCM. Watch the protocol survive lost ACKs, tampering, replay, a man in the middle and a denial of service attempt.</p>
+      <div class="stats">
+        <div><b>AES-256-GCM</b><span>authenticated cipher</span></div>
+        <div class="hl"><b>6</b><span>failure and attack scenarios</span></div>
+        <div><b>5</b><span>concurrent clients</span></div>
+      </div>
+      <div class="go">Open the AAT 1 simulation</div>
+    </a>
+    <a class="card" href="aat2/">
+      <span class="tag">AAT 2 · Network design</span>
+      <h2>XYZ company packet trace simulator</h2>
+      <p>Three departments on one /24 divided with VLSM, joined by a full mesh of serial WAN links running OSPF. Trace any ping, fail a link and watch the routes reconverge.</p>
+      <div class="stats">
+        <div class="hl"><b>4</b><span>IP addresses per WAN link</span></div>
+        <div><b>236 / 256</b><span>addresses used</span></div>
+        <div><b>OSPF</b><span>area 0, 3 routers</span></div>
+      </div>
+      <div class="go">Open the AAT 2 simulation</div>
+    </a>
+  </div>
+
+  <footer>
+    <span>Source code, configurations and run instructions are in the project repository.</span>
+    <span>CNS AAT 1 and AAT 2 · 2026</span>
+  </footer>
+</div>
+</body>
+</html>
