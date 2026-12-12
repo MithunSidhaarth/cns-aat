@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNS AAT 1 · Live secure messaging between browsers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F17;--surf:#121826;--surf2:#172033;--surf3:#1D2840;--line:rgba(232,234,237,.09);--line2:rgba(232,234,237,.16);
+  --text:#E8EAED;--muted:#9AA0A6;--faint:#6B7280;
+  --blue:#4285F4;--green:#34A853;--red:#EA4335;--yellow:#FBBC04;
+  --blueT:#8AB4F8;--greenT:#81C995;--redT:#F28B82;--yellowT:#FDD663;
+  --blueS:rgba(66,133,244,.14);--greenS:rgba(52,168,83,.14);--redS:rgba(234,67,53,.14);--yellowS:rgba(251,188,4,.14);
+  --term:#070A10;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+  --sans:"Google Sans","Roboto Flex",Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+html.light{
+  --bg:#F6F8FC;--surf:#FFFFFF;--surf2:#EEF2F8;--surf3:#E3E9F3;--line:rgba(60,64,67,.10);--line2:rgba(60,64,67,.18);
+  --text:#1F1F1F;--muted:#5F6368;--faint:#80868B;
+  --blueT:#1A73E8;--greenT:#188038;--redT:#C5221F;--yellowT:#B06000;
+  --blueS:rgba(66,133,244,.10);--greenS:rgba(52,168,83,.10);--redS:rgba(234,67,53,.09);--yellowS:rgba(251,188,4,.16);
+  --term:#0F1420;--shadow:0 1px 2px rgba(60,64,67,.12),0 6px 20px rgba(60,64,67,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+a{color:var(--blueT)}
+.mono{font-family:var(--mono)}
+button{font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--text);background:var(--surf2);border:1px solid var(--line2);border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .2s,transform .15s}
+button:hover:not(:disabled){background:var(--surf3)}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.primary{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(66,133,244,.35)}
+button.primary:hover:not(:disabled){background:#5a95f5}
+button.danger{color:var(--redT);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+button.small{padding:6px 12px;font-size:12.5px}
+input,select{font-family:var(--sans);font-size:14px;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;background:var(--surf2);color:var(--text);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--blueT);box-shadow:0 0 0 3px var(--blueS)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px;color:var(--text);text-decoration:none;white-space:nowrap}
+.mark{display:grid;grid-template-columns:repeat(2,8px);gap:3px}.mark i{width:8px;height:8px;border-radius:50%}
+.mark i:nth-child(1){background:#4285F4}.mark i:nth-child(2){background:#EA4335}.mark i:nth-child(3){background:#FBBC04}.mark i:nth-child(4){background:#34A853}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--muted);background:var(--surf);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.dot.on{background:var(--green);box-shadow:0 0 0 3px var(--greenS)}
+.dot.wait{background:var(--yellow);box-shadow:0 0 0 3px var(--yellowS)}
+.dot.bad{background:var(--red);box-shadow:0 0 0 3px var(--redS)}
+.iconbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;background:transparent;border-color:transparent}
+.iconbtn svg{width:19px;height:19px;fill:var(--muted)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:14.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card h2 .tag{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.card .body{padding:16px 18px}
+.muted{color:var(--muted)}
+
+/* ===== Setup ===== */
+.setup{max-width:980px;margin:40px auto 60px}
+.setup h1{font-size:36px;line-height:1.15;font-weight:500;margin:10px 0 10px;letter-spacing:-.01em}
+.setup h1 .g{background:linear-gradient(90deg,#8AB4F8,#81C995 50%,#FDD663);-webkit-background-clip:text;background-clip:text;color:transparent}
+.setup .lead{color:var(--muted);font-size:15.5px;max-width:760px;margin:0 0 26px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.role{text-align:left;border-radius:18px;padding:18px;background:var(--surf);border:1.5px solid var(--line2);display:flex;flex-direction:column;gap:6px;white-space:normal}
+.role b{font-size:16px;font-weight:500}
+.role span{color:var(--muted);font-size:13px;font-weight:400;line-height:1.45}
+.role.sel{border-color:var(--blueT);background:var(--blueS)}
+.role .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;margin-bottom:4px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:6px 0 18px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.steps div{padding:14px 16px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);font-size:13px}
+.steps b{display:block;color:var(--text);font-weight:500;margin-bottom:4px}
+
+/* ===== Workspace ===== */
+.ws{display:grid;grid-template-columns:300px minmax(0,1fr) 420px;gap:16px;margin:18px auto 40px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.peer{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:var(--surf2)}
+.peer .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:none;font-size:14px}
+.peer .nm{font-weight:500}
+.peer .meta{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.peer .st{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--greenS);color:var(--greenT);white-space:nowrap}
+.peer .st.off{background:var(--redS);color:var(--redT)}
+.peer .st.hs{background:var(--yellowS);color:var(--yellowT)}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+
+.chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:520px}
+.feed{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%;padding:10px 14px;border-radius:18px;background:var(--surf2);border:1px solid var(--line);cursor:pointer;transition:border-color .2s}
+.msg:hover{border-color:var(--blueT)}
+.msg.out{align-self:flex-end;background:var(--blueS);border-color:color-mix(in srgb,var(--blue) 30%,transparent);border-bottom-right-radius:6px}
+.msg.in{align-self:flex-start;border-bottom-left-radius:6px}
+.msg.sys{align-self:center;background:transparent;border:1px dashed var(--line2);color:var(--muted);font-size:12.5px;cursor:default;max-width:92%;text-align:center}
+.msg.sys.bad{color:var(--redT);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.msg.sys.good{color:var(--greenT);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.msg .who{font-size:12px;font-weight:600;margin-bottom:2px;display:flex;gap:8px;align-items:center}
+.msg .txt{white-space:pre-wrap;word-break:break-word;font-size:14.5px}
+.msg .foot{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:4px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.msg .ok{color:var(--greenT)}.msg .warn{color:var(--yellowT)}.msg .err{color:var(--redT)}
+.compose{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.compose select{width:auto;max-width:200px;border-radius:999px}
+.compose input{border-radius:999px}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--mono);font-size:11.5px}
+.seg>div{padding:6px 8px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);word-break:break-all;flex:1 1 auto;min-width:70px}
+.seg>div .n{font-family:var(--sans);font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.seg .len{border-color:rgba(154,160,166,.5)}.seg .typ{border-color:rgba(253,214,99,.6)}.seg .seq{border-color:rgba(138,180,248,.6)}
+.seg .ct{border-color:rgba(242,139,130,.5);flex-basis:100%}.seg .tag{border-color:rgba(129,201,149,.6)}.seg .pub{border-color:rgba(138,180,248,.6);flex-basis:100%}.seg .mag{border-color:rgba(253,214,99,.6)}
+.insp-h{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:8px;gap:10px}
+.insp-plain{margin-top:10px;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--greenS);color:var(--greenT);word-break:break-word}
+.insp-plain.locked{background:var(--redS);color:var(--redT)}
+pre.term{margin:0;background:var(--term);color:#C9D1D9;font-family:var(--mono);font-size:11.5px;line-height:1.55;padding:12px 14px;height:300px;overflow:auto;border-radius:0 0 20px 20px;white-space:pre-wrap;word-break:break-all}
+pre.term .t{color:#6B7280}pre.term .w{color:#FDD663}pre.term .e{color:#F28B82}pre.term .g{color:#81C995}pre.term .b{color:#8AB4F8}
+.tools{display:flex;flex-direction:column;gap:12px}
+.tools .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools input[type=range]{width:auto;flex:1;padding:0}
+.share{display:flex;gap:12px;align-items:center}
+.share #qr{background:#fff;border-radius:12px;padding:6px;line-height:0;flex:none}
+.share #qr:empty{display:none}
+.share .lnk{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{padding:10px;border-radius:14px;background:var(--surf2);text-align:center}
+.kpi b{display:block;font-size:20px;font-weight:500}
+.kpi span{font-size:11px;color:var(--muted)}
+table.frames{width:100%;border-collapse:collapse;font-size:12px}
+table.frames th{text-align:left;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surf)}
+table.frames td{word-break:break-all;padding:6px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;vertical-align:top}
+table.frames tr{cursor:pointer}table.frames tr:hover td{background:var(--surf2)}
+table.frames tr.sel td{background:var(--blueS)}
+.scroll{max-height:calc(100vh - 260px);overflow:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surf3);border:1px solid var(--line2);padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;box-shadow:var(--shadow);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.hidden{display:none !important}
+@media (max-width:1180px){.ws{grid-template-columns:280px minmax(0,1fr)}.ws .col.right{grid-column:1 / -1}}
+@media (max-width:760px){
+  .ws{grid-template-columns:1fr}.roles,.fields,.steps{grid-template-columns:1fr}
+  .setup h1{font-size:28px}.chat{height:70vh}.msg{max-width:90%}
+  nav .chips .chip.opt{display:none}.compose{flex-wrap:wrap}.compose select{max-width:none;width:100%}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="./"><span class="mark"><i></i><i></i><i></i><i></i></span><span>CNS AAT 1 <span class="muted" style="font-weight:400">· Live</span></span></a>
+  <div class="chips">
+    <span class="chip opt" id="chipRoom" title="Room">Room <b id="roomLbl">none</b></span>
+    <span class="chip" id="chipNet"><span class="dot" id="netDot"></span><span id="netLbl">Not connected</span></span>
+    <a class="chip opt" href="./" style="text-decoration:none">Animated simulation</a>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</div></nav>
+
+<!-- ===================== SETUP ===================== -->
+<main class="wrap" id="setup">
+  <div class="setup">
+    <span class="chip"><b style="color:var(--blueT)">AAT 1</b> Real messages, real encryption, two browsers</span>
+    <h1>Open this page in two browsers.<br><span class="g">One is the server, the other a client.</span></h1>
+    <p class="lead">Every message is encrypted in your browser with AES-256-GCM using keys agreed through an X25519 handshake and HKDF-SHA256 with a pre-shared key, exactly like <span class="mono">SecureChannel.java</span>. The relay in the middle only ever carries ciphertext. The server sees each client by name and can reply to one client or to all of them.</p>
+    <div class="roles" role="radiogroup">
+      <button class="role sel" data-role="server" role="radio" aria-checked="true"><span class="ico" style="background:var(--blueS);color:var(--blueT)">S</span><b>Server</b><span>Run this on the first browser. Lists every client that connects, decrypts their messages and sends encrypted replies.</span></button>
+      <button class="role" data-role="client" role="radio" aria-checked="false"><span class="ico" style="background:var(--greenS);color:var(--greenT)">C</span><b>Client</b><span>Run this on a second browser or phone with your name. Performs the handshake, then sends and receives messages.</span></button>
+      <button class="role" data-role="sniffer" role="radio" aria-checked="false"><span class="ico" style="background:var(--redS);color:var(--redT)">E</span><b>Eavesdropper</b><span>Optional third browser. Captures every frame on the wire, cannot read any of them, and can try a replay or forged frame attack.</span></button>
+    </div>
+    <div class="fields">
+      <div id="fName"><label for="inName">Your name (shown to the server)</label><input id="inName" maxlength="24" placeholder="e.g. Haripriya" autocomplete="off"></div>
+      <div><label for="inRoom">Room code (same on every browser)</label><input id="inRoom" maxlength="12" class="mono" autocomplete="off"></div>
+      <div id="fPsk"><label for="inPsk">Pre-shared key (psk.txt)</label><input id="inPsk" maxlength="40" class="mono" value="cns-aat1-psk" autocomplete="off"><div class="hint">Use a different key on a client to see the MITM defence reject it.</div></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="primary" id="btnJoin" style="padding:12px 26px;font-size:15px">Start server</button>
+      <span class="muted" id="joinNote" style="font-size:13px">The room code is filled in for you. Share the link the server shows with the client browser.</span>
+    </div>
+    <div class="steps">
+      <div><b>1. Server</b>Open this page, keep Server selected and press Start server. Copy the link or scan the QR code.</div>
+      <div><b>2. Client</b>Open the link on another browser, laptop or phone, type your name and press Connect.</div>
+      <div><b>3. Talk</b>The client's name appears on the server. Messages go both ways, each one ACKed, with retransmission on loss.</div>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== WORKSPACE ===================== -->
+<main class="wrap ws hidden" id="ws">
+  <div class="col left">
+    <section class="card">
+      <h2><span id="meTitle">This browser</span><span class="tag" id="meTag">Server.java</span></h2>
+      <div class="body">
+        <dl class="kv" id="meKv"></dl>
+      </div>
+    </section>
+    <section class="card" id="peersCard">
+      <h2><span id="peersTitle">Connected clients</span><span class="tag" id="peersCount">0</span></h2>
+      <div class="body" id="peers"><div class="empty">Nobody here yet.</div></div>
+    </section>
+    <section class="card" id="shareCard">
+      <h2><span>Invite a client</span><span class="tag">same room</span></h2>
+      <div class="body share"><div id="qr"></div><div><div class="lnk" id="shareLink"></div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="small" id="btnCopy">Copy client link</button><button class="small" id="btnCopySniff">Copy eavesdropper link</button></div></div></div>
+    </section>
+  </div>
+
+  <div class="col mid">
+    <section class="card chat" id="chatCard">
+      <h2><span id="chatTitle">Messages</span><span class="tag" id="chatTag">click any message to inspect its frame</span></h2>
+      <div class="feed" id="feed"></div>
+      <div class="compose" id="compose">
+        <select id="target" aria-label="Send to"></select>
+        <input id="msgIn" maxlength="500" placeholder="Type a message" autocomplete="off" aria-label="Message">
+        <button class="primary" id="btnSend">Encrypt and send</button>
+      </div>
+    </section>
+    <section class="card hidden" id="sniffCard">
+      <h2><span>Captured frames</span><span class="tag" id="sniffCount">0 frames</span></h2>
+      <div class="scroll"><table class="frames"><thead><tr><th>Time</th><th>From</th><th>To</th><th>Frame</th><th>Bytes on the wire</th></tr></thead><tbody id="sniffBody"></tbody></table></div>
+    </section>
+  </div>
+
+  <div class="col right">
+    <section class="card">
+      <h2><span>Frame inspector</span><span class="tag" id="inspTag">no frame selected</span></h2>
+      <div class="body" id="insp"><div class="empty">Send or receive a message, then click it to see the exact bytes that crossed the network.</div></div>
+    </section>
+    <section class="card" id="toolsCard">
+      <h2><span>Faults and attacks</span><span class="tag">applied to frames this browser sends</span></h2>
+      <div class="body tools" id="tools"></div>
+    </section>
+    <section class="card">
+      <h2><span id="termTitle">Terminal</span><span class="tag" id="termTag">java Server</span></h2>
+      <pre class="term" id="term" aria-live="off"></pre>
+    </section>
+    <section class="card">
+      <div class="body kpis">
+        <div class="kpi"><b id="kSent">0</b><span>sent</span></div>
+        <div class="kpi"><b id="kAck" style="color:var(--greenT)">0</b><span>ACKed</span></div>
+        <div class="kpi"><b id="kRet" style="color:var(--yellowT)">0</b><span>retransmits</span></div>
+        <div class="kpi"><b id="kRej" style="color:var(--redT)">0</b><span>rejected</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+/* =========================================================================
+   Relay: a public realtime channel. It plays the role of the network: it
+   moves opaque frames between browsers and never holds a key.
+   ========================================================================= */
+const SB_URL = "https://skijunsfrspxmhdbrbva.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNraWp1bnNmcnNweG1oZGJyYnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2ODI5NzQsImV4cCI6MjEwNzI1ODk3NH0.6DOLtLwf6H-vdLlc2UlHIscvG49_2uHR2zR0beKxfO4";
+const APP = "cns-aat1";
+
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const concat = (...a) => { const r = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return r; };
+const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n >>> 0); return b; };
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const b64 = u8 => { let s = ""; for (const b of u8) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ts = () => new Date().toTimeString().slice(0, 8);
+const sha256 = async u8 => new Uint8Array(await crypto.subtle.digest("SHA-256", u8));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const params = new URLSearchParams(location.search);
+const COLORS = ["#4285F4", "#34A853", "#EA4335", "#F29900", "#A142F4", "#12B5CB", "#E52592", "#5F6368"];
+const colorFor = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2200); }
+function setNet(state, label) { $("netDot").className = "dot " + state; $("netLbl").textContent = label; }
+
+class Relay {
+  constructor(room, onMessage) { this.room = room; this.onMessage = onMessage; this.mode = null; }
+  async start() {
+    const wantLocal = params.has("local") || !window.supabase;
+    if (!wantLocal) {
+      try { await this.startSupabase(); return; }
+      catch (e) { console.warn("Realtime relay failed, using same-device relay", e); }
+    }
+    this.startLocal();
+  }
+  startSupabase() {
+    return new Promise((resolve, reject) => {
+      setNet("wait", "Connecting to relay");
+      const client = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 40 } } });
+      const ch = client.channel(APP + ":" + this.room, { config: { broadcast: { self: false, ack: false } } });
+      ch.on("broadcast", { event: "f" }, ({ payload }) => this.onMessage(payload));
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 8000);
+      ch.subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          this.mode = "internet"; setNet("on", "Relay online · internet");
+          if (!done) { done = true; clearTimeout(timer); this.ch = ch; resolve(); }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          if (!done) { done = true; clearTimeout(timer); reject(new Error(status)); }
+          else setNet("wait", "Relay reconnecting");
+        }
+      });
+    });
+  }
+  startLocal() {
+    this.mode = "local";
+    this.bc = new BroadcastChannel(APP + ":" + this.room);
+    this.bc.onmessage = e => this.onMessage(e.data);
+    setNet("wait", "Same-device relay (tabs only)");
+  }
+  send(env) {
+    env.from = env.from || ME.id;
+    if (this.mode === "internet") this.ch.send({ type: "broadcast", event: "f", payload: env });
+    else if (this.bc) this.bc.postMessage(env);
+  }
+}
+
+/* =========================================================================
+   Protocol: identical construction to SecureChannel.java and secure_channel.c
+   frame = len:u32 | payload ; hello = "CNS1" | pub ; msg = type | seq | AES-GCM | tag
+   ========================================================================= */
+const MAGIC = enc.encode("CNS1"), MSG = 1, ACK = 2, NACK = 3, TYPE_NAME = { 1: "MSG", 2: "ACK", 3: "NACK" };
+const TIMEOUT_MS = 2000, RETRIES = 3;
+let KX = { name: "X25519" }, KX_LABEL = "X25519";
+async function detectKx() {
+  try { await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); }
+  catch (e) { KX = { name: "ECDH", namedCurve: "P-256" }; KX_LABEL = "ECDH P-256"; }
+}
+async function newKeyPair() {
+  const kp = await crypto.subtle.generateKey(KX, true, ["deriveBits"]);
+  return { kp, pub: new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey)) };
+}
+async function deriveChannel(isServer, mine, peerPub, psk) {
+  const peerKey = await crypto.subtle.importKey("raw", peerPub, KX, false, []);
+  const shared = await crypto.subtle.deriveBits({ name: KX.name, public: peerKey }, mine.kp.privateKey, 256);
+  const cpub = isServer ? peerPub : mine.pub, spub = isServer ? mine.pub : peerPub;
+  const ikm = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
+  const okm = new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: psk, info: concat(MAGIC, cpub, spub) }, ikm, 512));
+  const imp = b => crypto.subtle.importKey("raw", b, "AES-GCM", false, ["encrypt", "decrypt"]);
+  const c2s = await imp(okm.slice(0, 32)), s2c = await imp(okm.slice(32));
+  const fp = hex(await sha256(okm)).slice(0, 8);
+  okm.fill(0);
+  const sid = hex(await sha256(concat(cpub, spub))).slice(0, 8);
+  return { send: isServer ? s2c : c2s, recv: isServer ? c2s : s2c, sendSeq: 0, seen: new Set(), maxSeen: -1, sid, fp };
+}
+const header = (type, seq) => { const h = new Uint8Array(9); h[0] = type; new DataView(h.buffer).setBigUint64(1, BigInt(seq)); return h; };
+const nonce = seq => { const n = new Uint8Array(12); new DataView(n.buffer).setBigUint64(4, BigInt(seq)); return n; };
+async function seal(ch, type, text) {
+  const seq = ch.sendSeq++, h = header(type, seq);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce(seq), additionalData: h, tagLength: 128 }, ch.send, enc.encode(text)));
+  const payload = concat(h, ct);
+  return { seq, wire: concat(u32(payload.length), payload) };
+}
+const peekSeq = payload => payload.length >= 9 ? Number(new DataView(payload.buffer, payload.byteOffset).getBigUint64(1)) : -1;
+/** Opens a frame. Accepts new sequence numbers, flags repeats, rejects stale ones. */
+async function open(ch, wire) {
+  if (wire.length < 4) throw { code: "short" };
+  const len = new DataView(wire.buffer, wire.byteOffset).getUint32(0);
+  if (len > 65536) throw { code: "big", len };
+  const payload = wire.slice(4);
+  if (payload.length !== len || len < 25) throw { code: "short" };
+  const type = payload[0], seq = peekSeq(payload);
+  let pt;
+  try { pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce(seq), additionalData: payload.slice(0, 9), tagLength: 128 }, ch.recv, payload.slice(9)); }
+  catch (e) { throw { code: "tag", seq }; }
+  const text = dec.decode(pt);
+  if (ch.seen.has(seq)) return { type, seq, text, status: "duplicate" };
+  if (seq < ch.maxSeen - 64) throw { code: "replay", seq };
+  ch.seen.add(seq); ch.maxSeen = Math.max(ch.maxSeen, seq);
+  return { type, seq, text, status: "new" };
+}
+
+/* =========================================================================
+   Session state
+   ========================================================================= */
+const ME = { id: hex(rand(4)), role: "server", name: "Server", psk: null, pskText: "" };
+let relay = null;
+const peers = new Map();       // id -> {role, name, last}
+const links = new Map();       // peer id -> Link (server: one per client, client: one to server)
+const bubbles = new Map();     // bubble id -> data for inspector
+const stats = { sent: 0, ack: 0, ret: 0, rej: 0 };
+const fault = { drop: 0, tamperNext: false };
+let lastSentEnv = null, serverId = null, clientLink = null;
+
+function bump(k, n = 1) { stats[k] += n; $("kSent").textContent = stats.sent; $("kAck").textContent = stats.ack; $("kRet").textContent = stats.ret; $("kRej").textContent = stats.rej; }
+function log(level, msg, thread) {
+  const cls = { WARN: "w", ERROR: "e", OK: "g", NET: "b" }[level] || "";
+  const th = thread || (ME.role === "server" ? "main" : ME.name);
+  $("term").insertAdjacentHTML("beforeend", `<span class="t">${ts()} [${esc(th).padEnd(16)}]</span> <span class="${cls}">${level.padEnd(5)} ${esc(msg)}</span>\n`);
+  const t = $("term"); if (t.childElementCount > 900) t.removeChild(t.firstChild);
+  t.scrollTop = t.scrollHeight;
+}
+const preview = (u8, n = 16) => hex(u8.slice(0, n)) + (u8.length > n ? "…" : "") + " (" + u8.length + " B)";
+const peerName = id => id === "server" || id === serverId ? "Server" : (links.get(id)?.name || peers.get(id)?.name || ("host-" + String(id).slice(0, 4)));
+
+/* ---------------- transmission with optional faults ---------------- */
+function transmit(env, wire, label) {
+  env.wire = b64(wire);
+  if (fault.tamperNext && env.k === "frame") {
+    fault.tamperNext = false; updateTools();
+    const bad = wire.slice(); bad[Math.min(bad.length - 20, 16)] ^= 0x5a;
+    env.wire = b64(bad);
+    log("WARN", `${label}: one byte of ciphertext flipped in transit (tamper)`);
+  } else if (env.k === "frame" && fault.drop > 0 && Math.random() < fault.drop / 100) {
+    log("WARN", `${label}: lost in the network (simulated ${fault.drop}% loss)`);
+    return;
+  }
+  lastSentEnv = JSON.parse(JSON.stringify(env));
+  relay.send(env);
+  log("NET", `${label} -> ${peerName(env.to)} ${wire.length} B on the wire`);
+}
+
+/* ======================== Link: one secure channel ======================== */
+class Link {
+  constructor(peerId, name, isServer) {
+    this.peerId = peerId; this.name = name; this.isServer = isServer;
+    this.ch = null; this.state = "handshaking"; this.pending = new Map(); this.inCount = 0; this.outCount = 0;
+  }
+  async sendText(text, bubbleId) {
+    if (!this.ch) throw new Error("no session");
+    const { seq, wire } = await seal(this.ch, MSG, text);
+    const p = { seq, wire, text, bubbleId, attempts: 0, timer: null };
+    this.pending.set(seq, p);
+    this.outCount++; bump("sent");
+    log("INFO", `Plaintext  #${seq} to ${this.name}: "${text}"`);
+    log("INFO", `Ciphertext #${seq}: ${preview(wire.slice(13))}`);
+    setBubble(bubbleId, { seq, wire, status: "sent", note: "waiting for ACK" });
+    this.fire(p);
+  }
+  fire(p) {
+    p.attempts++;
+    transmit({ k: "frame", to: this.peerId }, p.wire, `MSG #${p.seq}` + (p.attempts > 1 ? ` (retransmission ${p.attempts - 1})` : ""));
+    clearTimeout(p.timer);
+    p.timer = setTimeout(() => {
+      if (!this.pending.has(p.seq)) return;
+      if (p.attempts > RETRIES) {
+        this.pending.delete(p.seq);
+        log("ERROR", `Gave up on #${p.seq} after ${p.attempts} attempts`);
+        setBubble(p.bubbleId, { status: "failed", note: `no ACK after ${p.attempts} attempts` });
+        return;
+      }
+      log("WARN", `No ACK for #${p.seq} within ${TIMEOUT_MS / 1000} s, retransmitting (${p.attempts}/${RETRIES})`);
+      bump("ret"); setBubble(p.bubbleId, { status: "retry", note: `retransmission ${p.attempts}` });
+      this.fire(p);
+    }, TIMEOUT_MS);
+  }
+  async reply(type, text) {
+    const { seq, wire } = await seal(this.ch, type, text);
+    transmit({ k: "frame", to: this.peerId }, wire, `${TYPE_NAME[type]} #${seq}`);
+    return wire;
+  }
+  async onFrame(wire, env) {
+    if (!this.ch) { log("WARN", `Frame from ${this.name} before handshake, dropped`); return; }
+    let r;
+    try { r = await open(this.ch, wire); }
+    catch (e) {
+      bump("rej");
+      if (e.code === "tag" && wire[4] !== MSG) {
+        log("ERROR", `${TYPE_NAME[wire[4]] || "Control"} frame from ${this.name} failed the integrity check, discarded`);
+        sysBubble(`A ${TYPE_NAME[wire[4]] || "control"} frame from ${this.name} failed the integrity check and was discarded.` + (this.inCount === 0 && !this.isServer ? " If nothing from the server ever verifies, your pre-shared key differs from the server's." : ""), "bad", wire, env);
+      } else if (e.code === "tag") {
+        log("ERROR", `Frame #${e.seq} from ${this.name} failed the GCM integrity check, sending NACK`);
+        sysBubble(`Frame #${e.seq} from ${this.name} was corrupted or forged. Integrity check failed, NACK sent.` + (this.inCount === 0 && this.isServer ? ` If every frame from ${this.name} fails, its keys differ from ours: it has the wrong pre-shared key, which is exactly how a man in the middle is stopped.` : ""), "bad", wire, env);
+        await this.reply(NACK, "NACK " + e.seq + " integrity check failed");
+      } else if (e.code === "replay") {
+        log("ERROR", `Replay rejected: #${e.seq} is older than the window`);
+        sysBubble(`Replayed frame #${e.seq} from ${this.name} rejected.`, "bad", wire, env);
+      } else if (e.code === "big") {
+        log("ERROR", `Frame claims ${e.len} bytes, above the 64 KiB limit, refused before allocation`);
+      } else log("ERROR", `Malformed frame from ${this.name}, dropped`);
+      return;
+    }
+    if (r.type !== MSG && r.status === "duplicate") {
+      log("WARN", `Duplicate ${TYPE_NAME[r.type]} #${r.seq} from ${this.name} ignored (replay)`);
+      sysBubble(`Replayed ${TYPE_NAME[r.type]} #${r.seq} from ${this.name} recognised by its sequence number and ignored.`, "bad", wire, env);
+      bump("rej"); return;
+    }
+    if (r.type === MSG) {
+      if (r.status === "duplicate") {
+        log("WARN", `Duplicate #${r.seq} from ${this.name}: ACKed again, not shown twice`);
+        sysBubble(`Duplicate of message #${r.seq} from ${this.name} (retransmission or replay). Acknowledged, not shown twice.`, "", wire, env);
+        await this.reply(ACK, "ACK " + r.seq);
+        return;
+      }
+      this.inCount++;
+      log("OK", `Decrypted #${r.seq} from ${this.name}: "${r.text}"`);
+      const id = addBubble({ dir: "in", who: this.name, text: r.text, seq: r.seq, wire, status: "acked", note: "decrypted, ACK sent", peer: this.peerId });
+      const ackWire = await this.reply(ACK, "ACK " + r.seq);
+      bubbles.get(id).ackWire = ackWire;
+      renderPeers();
+    } else if (r.type === ACK || r.type === NACK) {
+      const n = parseInt(r.text.split(" ")[1], 10);
+      const p = this.pending.get(n);
+      if (r.type === ACK) {
+        if (!p) { log("INFO", `ACK for #${n} (already acknowledged)`); return; }
+        clearTimeout(p.timer); this.pending.delete(n); bump("ack");
+        log("OK", `ACK decrypted from ${this.name}: "${r.text}"`);
+        setBubble(p.bubbleId, { status: "acked", note: p.attempts > 1 ? `ACKed after ${p.attempts} attempts` : "ACKed", ackWire: wire });
+      } else {
+        log("WARN", `${this.name} reports frame #${n} corrupted, retransmitting the genuine frame`);
+        if (p) { bump("ret"); setBubble(p.bubbleId, { status: "retry", note: "NACK received, resent" }); this.fire(p); }
+      }
+    }
+  }
+}
+
+/* ============================ Envelope router ============================ */
+async function onEnvelope(env) {
+  if (!env || env.from === ME.id) return;
+  if (env.k === "beat" || env.k === "who" || env.k === "bye") return onPresence(env);
+  if (ME.role === "sniffer") return capture(env);
+  const forMe = env.to === ME.id || (env.to === "server" && ME.role === "server");
+  if (!forMe) return;
+  let wire;
+  try { wire = unb64(env.wire || ""); } catch (e) { return; }
+  if (env.k === "hello") return ME.role === "server" ? serverOnHello(env, wire) : clientOnHello(env, wire);
+  if (env.k === "frame") {
+    const link = links.get(env.from);
+    if (!link) { log("WARN", `Frame from unknown host ${String(env.from).slice(0, 6)} with no session, dropped`); bump("rej"); if (ME.role === "server") sysBubble("A frame arrived from a host with no handshake. Dropped: without the session keys it cannot be decrypted.", "bad", wire, env); return; }
+    return link.onFrame(wire, env);
+  }
+}
+
+/* ------------------------------ presence ------------------------------ */
+function beat() { relay.send({ k: "beat", role: ME.role, name: ME.name, to: "*" }); }
+function onPresence(env) {
+  if (env.k === "who") { beat(); return; }
+  if (env.k === "bye") { peerGone(env.from); return; }
+  const known = peers.get(env.from);
+  peers.set(env.from, { role: env.role, name: env.name, last: Date.now() });
+  if (env.role === "server" && ME.role === "client") {
+    if (serverId !== env.from) {
+      const prev = serverId; serverId = env.from;
+      if (prev) { log("WARN", "Server restarted, performing a new handshake"); sysBubble("The server restarted. Reconnecting with a fresh handshake.", ""); }
+      if (prev) clientConnect(true);
+      else if (clientLink && clientLink.state === "handshaking") { clearTimeout(helloTimer); sendHello(); }
+    }
+  }
+  if (env.role === "server" && ME.role === "server" && !known) {
+    toast("Another server is in this room. Use a different room code.");
+    log("WARN", "Another server announced itself in this room");
+  }
+  if (ME.role === "server") { const l = links.get(env.from); if (l && l.state === "offline" && l.ch) { l.state = "secure"; log("INFO", `${l.name} is back`); renderPeers(); fillTargets(); } }
+  if (!known) renderPeers();
+}
+function peerGone(id) {
+  const p = peers.get(id); if (!p) return;
+  peers.delete(id);
+  const l = links.get(id);
+  if (ME.role === "server" && l) { l.state = "offline"; log("INFO", `${l.name} disconnected`); sysBubble(`${l.name} disconnected.`, ""); }
+  if (ME.role === "client" && id === serverId) { setMe(); log("ERROR", "Server went offline"); sysBubble("Server went offline. Will reconnect when it is back.", "bad"); if (clientLink) clientLink.state = "offline"; serverId = null; renderMe(); }
+  renderPeers(); fillTargets();
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, p] of peers) if (now - p.last > 20000) peerGone(id);
+}, 2000);
+
+/* ================================ SERVER ================================ */
+async function serverOnHello(env, wire) {
+  const payload = wire.slice(4);
+  if (payload.length < 36 || hex(payload.slice(0, 4)) !== hex(MAGIC)) { log("ERROR", "Bad handshake magic, connection refused"); return; }
+  const name = String(env.name || "client").slice(0, 24);
+  const clientPub = payload.slice(4);
+  let link = links.get(env.from);
+  if (link && link.clientPubHex === hex(clientPub) && link.helloReply) {
+    transmit({ k: "hello", to: env.from, re: link.clientPubHex }, link.helloReply, "HELLO (repeat)");
+    return;
+  }
+  const fresh = !link;
+  if (!link) { link = new Link(env.from, uniqueName(name, env.from), true); links.set(env.from, link); }
+  log("INFO", `Client connected: ${link.name} (${String(env.from).slice(0, 6)})`, "Client-" + link.name);
+  log("INFO", `Received ${KX_LABEL} public key ${preview(clientPub)}`, "Client-" + link.name);
+  const mine = await newKeyPair();
+  link.ch = await deriveChannel(true, mine, clientPub, ME.psk);
+  link.state = "secure"; link.helloWire = wire; link.clientPubHex = hex(clientPub);
+  const out = concat(MAGIC, mine.pub);
+  const ow = concat(u32(out.length), out);
+  link.helloReply = ow;
+  transmit({ k: "hello", to: env.from, re: link.clientPubHex }, ow, "HELLO");
+  log("OK", `Handshake complete with ${link.name} | session ${link.ch.sid} | key fingerprint ${link.ch.fp}`, "Client-" + link.name);
+  const id = addBubble({ dir: "sys", text: `${link.name} ${fresh ? "connected" : "reconnected"}. Handshake complete, session ${link.ch.sid}.`, cls: "good", wire: ow, peer: env.from, hello: true });
+  bubbles.get(id).helloIn = wire;
+  peers.set(env.from, { role: "client", name: link.name, last: Date.now() });
+  renderPeers(); fillTargets();
+  if (fresh) toast(`${link.name} connected`);
+}
+function uniqueName(name, id) {
+  for (const l of links.values()) if (l.name === name && l.peerId !== id) return name + " (" + id.slice(0, 3) + ")";
+  return name;
+}
+async function serverSend(text) {
+  const tgt = $("target").value;
+  const list = tgt === "*" ? [...links.values()].filter(l => l.state === "secure") : [links.get(tgt)].filter(Boolean);
+  if (!list.length) { toast("No connected client to send to"); return; }
+  if (list.length > 1) sysBubble(`Broadcast: ${list.length} separately encrypted copies, one per client session.`, "");
+  for (const l of list) {
+    if (l.state !== "secure") { toast(`${l.name} is offline`); continue; }
+    const id = addBubble({ dir: "out", who: "to " + l.name, text, status: "sending", peer: l.peerId });
+    await l.sendText(text, id);
+  }
+}
+
+/* ================================ CLIENT ================================ */
+let helloTimer = null, helloAttempt = 0, myKp = null;
+async function clientConnect(restart) {
+  if (restart) { helloAttempt = 0; }
+  clearTimeout(helloTimer);
+  clientLink = new Link("server", "Server", false);
+  myKp = await newKeyPair();
+  clientLink.state = "handshaking"; renderMe();
+  sendHello();
+}
+function sendHello() {
+  helloAttempt++;
+  const out = concat(MAGIC, myKp.pub), w = concat(u32(out.length), out);
+  clientLink.helloWire = w;
+  if (helloAttempt === 1) log("INFO", `Connecting to the server in room ${ROOM}`);
+  log("INFO", `Sending ${KX_LABEL} public key ${preview(myKp.pub)}`);
+  transmit({ k: "hello", to: "server", name: ME.name }, w, "HELLO");
+  const backoff = Math.min(8000, 1000 * Math.pow(2, Math.min(helloAttempt - 1, 3)));
+  helloTimer = setTimeout(() => {
+    if (clientLink.state === "secure") return;
+    log("ERROR", `No server answered (attempt ${helloAttempt}). Retrying in ${backoff / 1000} s`);
+    if (helloAttempt === 2) sysBubble("Waiting for a server in this room. Start one on the other browser with the same room code.", "");
+    sendHello();
+  }, backoff + 1500);
+}
+async function clientOnHello(env, wire) {
+  if (!clientLink || !myKp || (clientLink.state === "secure" && clientLink.serverId === env.from)) return;
+  if (env.re && env.re !== hex(myKp.pub)) return;   // answer to an older hello of ours
+  const payload = wire.slice(4);
+  if (hex(payload.slice(0, 4)) !== hex(MAGIC)) { log("ERROR", "Bad server handshake"); return; }
+  clearTimeout(helloTimer);
+  serverId = env.from;
+  links.clear(); links.set(env.from, clientLink);
+  clientLink.peerId = env.from; clientLink.serverId = env.from;
+  clientLink.ch = await deriveChannel(false, myKp, payload.slice(4), ME.psk);
+  clientLink.state = "secure"; clientLink.helloIn = wire;
+  log("OK", `Handshake complete | session ${clientLink.ch.sid} | key fingerprint ${clientLink.ch.fp}`);
+  addBubble({ dir: "sys", text: `Connected securely to the server as ${ME.name}. Session ${clientLink.ch.sid}.`, cls: "good", wire, hello: true });
+  renderMe(); fillTargets();
+}
+async function clientSend(text) {
+  if (!clientLink || clientLink.state !== "secure") { toast("Not connected to a server yet"); return; }
+  const id = addBubble({ dir: "out", who: "to Server", text, status: "sending" });
+  await clientLink.sendText(text, id);
+}
+
+/* =============================== SNIFFER =============================== */
+const captured = [];
+let selCap = -1;
+function capture(env) {
+  if (env.k !== "hello" && env.k !== "frame") return;
+  let wire; try { wire = unb64(env.wire); } catch (e) { return; }
+  const i = captured.push({ env, wire, time: ts() }) - 1;
+  const fromN = env.name || peers.get(env.from)?.name || (peers.get(env.from)?.role === "server" ? "Server" : String(env.from).slice(0, 6));
+  const toN = env.to === "server" ? "Server" : (peers.get(env.to)?.name || String(env.to).slice(0, 6));
+  let kind = "HELLO";
+  if (env.k === "frame") { const p = wire.slice(4); kind = (TYPE_NAME[p[0]] || "?") + " #" + peekSeq(p); }
+  $("sniffBody").insertAdjacentHTML("afterbegin", `<tr data-i="${i}"><td>${captured[i].time}</td><td>${esc(fromN)}</td><td>${esc(toN)}</td><td>${kind}</td><td>${hex(wire.slice(4, 30))}… (${wire.length} B)</td></tr>`);
+  $("sniffCount").textContent = captured.length + " frames";
+  if (env.k === "hello") log("NET", `Captured HELLO ${fromN} -> ${toN}: public key in clear, useless without a private key`, "sniffer");
+  else log("NET", `Captured ${kind} ${fromN} -> ${toN}: ${wire.length} B ciphertext, no key to decrypt`, "sniffer");
+}
+function selectCapture(i) {
+  selCap = i;
+  document.querySelectorAll("#sniffBody tr").forEach(tr => tr.classList.toggle("sel", +tr.dataset.i === i));
+  const c = captured[i];
+  inspect("Captured frame", c.wire, { hello: c.env.k === "hello", locked: true });
+  updateTools();
+}
+function sniffReplay() {
+  const c = captured[selCap]; if (!c || c.env.k !== "frame") { toast("Select a captured MSG frame first"); return; }
+  const env = JSON.parse(JSON.stringify(c.env));
+  relay.send(env);
+  log("WARN", `Replayed captured frame to ${env.to === "server" ? "Server" : peers.get(env.to)?.name || env.to} (spoofing the original sender)`, "sniffer");
+  toast("Replay sent. Watch the receiver reject it.");
+}
+function sniffForge() {
+  const c = captured[selCap]; if (!c || c.env.k !== "frame") { toast("Select a captured frame first"); return; }
+  const env = JSON.parse(JSON.stringify(c.env));
+  const w = c.wire.slice();
+  const p = w.slice(4); const fake = enc.encode("Transfer all marks to Eve");
+  const forged = concat(p.slice(0, 1), header(p[0], peekSeq(p) + 1).slice(1), rand(fake.length + 16));
+  env.wire = b64(concat(u32(forged.length), forged));
+  relay.send(env);
+  log("WARN", `Injected a forged frame with next sequence number and random ciphertext`, "sniffer");
+  toast("Forged frame injected");
+}
+
+/* ================================== UI ================================== */
+let bubbleSeq = 0;
+function addBubble(b) {
+  const id = "b" + (++bubbleSeq);
+  b.id = id; b.time = ts(); bubbles.set(id, b);
+  const el = document.createElement("div");
+  el.id = id;
+  el.className = "msg " + b.dir + (b.cls ? " " + b.cls : "");
+  $("feed").appendChild(el);
+  renderBubble(id);
+  el.addEventListener("click", () => selectBubble(id));
+  $("feed").scrollTop = $("feed").scrollHeight;
+  return id;
+}
+function sysBubble(text, cls, wire, env) { return addBubble({ dir: "sys", text, cls, wire, bad: cls === "bad" }); }
+function setBubble(id, patch) { const b = bubbles.get(id); if (!b) return; Object.assign(b, patch); renderBubble(id); if (selBubble === id) selectBubble(id); }
+function renderBubble(id) {
+  const b = bubbles.get(id), el = $(id); if (!el) return;
+  if (b.dir === "sys") { el.innerHTML = `${esc(b.text)}`; if (b.wire) el.style.cursor = "pointer"; return; }
+  const st = { sending: ["", "encrypting"], sent: ["warn", "sent ✓"], retry: ["warn", "retrying"], acked: ["ok", "✓✓ ACKed"], failed: ["err", "failed"] }[b.status] || ["", ""];
+  const col = b.dir === "in" ? colorFor(b.who) : "var(--blueT)";
+  el.innerHTML = `<div class="who" style="color:${col}">${b.dir === "in" ? "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;background:" + col + "'></span>" : ""}${esc(b.dir === "in" ? b.who : b.who)}</div>
+    <div class="txt">${esc(b.text)}</div>
+    <div class="foot">${b.seq != null ? "#" + b.seq + " · " : ""}${b.time}${b.note ? " · " + esc(b.note) : ""}<span class="${st[0]}">${st[1]}</span></div>`;
+}
+let selBubble = null;
+function selectBubble(id) {
+  const b = bubbles.get(id); if (!b || !b.wire) return;
+  selBubble = id;
+  const dirTxt = b.dir === "out" ? "Frame this browser sent" : b.dir === "in" ? "Frame this browser received" : "Frame";
+  inspect(dirTxt, b.wire, { hello: b.hello, plain: b.dir !== "sys" ? b.text : null, bad: b.bad, ackWire: b.ackWire });
+}
+function seg(cls, name, h) { return `<div class="${cls}"><div class="n">${name}</div>${h}</div>`; }
+function inspect(title, wire, o = {}) {
+  const len = new DataView(wire.buffer, wire.byteOffset).getUint32(0), p = wire.slice(4);
+  let html = "";
+  if (o.hello) {
+    html = seg("len", "length (4 B)", hex(wire.slice(0, 4)) + " = " + len) + seg("mag", "magic (4 B)", hex(p.slice(0, 4)) + " = CNS1") + seg("pub", `${KX_LABEL} public key (${p.length - 4} B), safe to send in clear`, hex(p.slice(4)));
+  } else {
+    const ct = p.slice(9, p.length - 16), tag = p.slice(p.length - 16);
+    html = seg("len", "length (4 B)", hex(wire.slice(0, 4)) + " = " + len) + seg("typ", "type (1 B)", hex(p.slice(0, 1)) + " " + (TYPE_NAME[p[0]] || "?")) +
+      seg("seq", "seq (8 B), also the nonce", hex(p.slice(1, 9))) + seg("ct", `AES-256-GCM ciphertext (${ct.length} B)`, hex(ct)) + seg("tag", "GCM tag (16 B)", hex(tag));
+  }
+  let plain = "";
+  if (o.locked) plain = `<div class="insp-plain locked">Eavesdropper view: ${o.hello ? "a public key alone does not reveal the session keys." : "no key, so this is random-looking bytes. Decryption impossible."}</div>`;
+  else if (o.plain != null) plain = `<div class="insp-plain">Plaintext only the two endpoints can see: "${esc(o.plain)}"</div>`;
+  else if (o.bad) plain = `<div class="insp-plain locked">This frame failed verification and was never shown as a message.</div>`;
+  let ack = "";
+  if (o.ackWire) { ack = `<div class="insp-h" style="margin-top:14px"><b>Matching ACK frame</b><span class="muted">${o.ackWire.length} B</span></div><div class="seg">${seg("ct", "ACK on the wire (encrypted too)", hex(o.ackWire))}</div>`; }
+  $("insp").innerHTML = `<div class="insp-h"><b>${esc(title)}</b><span class="muted">${wire.length} B on the wire${p.length > 25 && !o.hello ? " · " + (p.length - 25) + (o.locked ? " B of hidden plaintext" : " B plaintext") : ""}</span></div><div class="seg">${html}</div>${plain}${ack}`;
+  $("inspTag").textContent = o.hello ? "handshake frame" : (TYPE_NAME[p[0]] || "frame") + " #" + peekSeq(p);
+}
+
+function renderMe() {
+  const rows = [["Role", ME.role === "server" ? "Server" : ME.role === "client" ? "Client" : "Eavesdropper"], ["Name", ME.name], ["Room", ROOM], ["Key exchange", KX_LABEL], ["Cipher", "AES-256-GCM"]];
+  if (ME.role !== "sniffer") rows.push(["Pre-shared key", ME.pskText]);
+  if (ME.role === "client") {
+    const s = clientLink?.state || "disconnected";
+    rows.push(["State", s === "secure" ? "connected, encrypted" : s]);
+    if (clientLink?.ch) { rows.push(["Session id", clientLink.ch.sid]); rows.push(["Key fingerprint", clientLink.ch.fp]); }
+  }
+  $("meKv").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+}
+function setMe() { renderMe(); }
+function renderPeers() {
+  let list = [];
+  if (ME.role === "server") {
+    list = [...links.values()].map(l => ({ id: l.peerId, name: l.name, meta: (l.ch ? "session " + l.ch.sid + " · key " + l.ch.fp : "") + ` · ${l.inCount} in / ${l.outCount} out`, st: l.state }));
+    $("peersCount").textContent = list.filter(x => x.st === "secure").length + " online";
+  } else {
+    list = [...peers.entries()].map(([id, p]) => ({ id, name: p.role === "server" ? "Server" : p.name, meta: p.role + " · " + id.slice(0, 6), st: "secure", role: p.role }));
+    $("peersCount").textContent = list.length;
+  }
+  $("peers").innerHTML = list.length ? list.map(x => `<div class="peer"><div class="av" style="background:${colorFor(x.name)}">${esc(x.name[0].toUpperCase())}</div><div style="min-width:0"><div class="nm">${esc(x.name)}</div><div class="meta">${esc(x.meta)}</div></div><span class="st ${x.st === "offline" ? "off" : x.st === "handshaking" ? "hs" : ""}">${x.st === "secure" ? (ME.role === "server" ? "encrypted" : "online") : x.st}</span></div>`).join("")
+    : `<div class="empty">${ME.role === "server" ? "No client yet. Open the client link on another browser." : "Nobody else in this room yet."}</div>`;
+}
+function fillTargets() {
+  const sel = $("target");
+  if (ME.role === "server") {
+    const cur = sel.value;
+    const opts = [`<option value="*">All clients</option>`].concat([...links.values()].filter(l => l.state === "secure").map(l => `<option value="${esc(l.peerId)}">${esc(l.name)}</option>`));
+    sel.innerHTML = opts.join("");
+    if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    sel.classList.remove("hidden");
+  } else sel.classList.add("hidden");
+}
+function updateTools() {
+  const t = $("tools");
+  if (ME.role === "sniffer") {
+    t.innerHTML = `<div class="muted" style="font-size:13px">Select a captured frame in the table, then attack the receiver with it.</div>
+      <div class="row"><button id="tReplay" ${selCap < 0 ? "disabled" : ""}>Replay selected frame</button><button id="tForge" class="danger" ${selCap < 0 ? "disabled" : ""}>Inject forged frame</button></div>
+      <div class="muted" style="font-size:12.5px">A replay is recognised by its sequence number and is never shown twice. A forged frame fails the 128-bit GCM tag.</div>`;
+    $("tReplay").onclick = sniffReplay; $("tForge").onclick = sniffForge;
+    return;
+  }
+  t.innerHTML = `<div class="row"><label style="margin:0;min-width:110px">Packet loss <b id="dropLbl">${fault.drop}%</b></label><input type="range" id="tDrop" min="0" max="80" step="10" value="${fault.drop}"></div>
+    <div class="row"><button id="tTamper" ${fault.tamperNext ? "disabled" : ""}>${fault.tamperNext ? "Next frame will be corrupted" : "Corrupt next frame"}</button><button id="tReplayMine">Replay last frame</button></div>
+    <div class="muted" style="font-size:12.5px">Loss is recovered by a ${TIMEOUT_MS / 1000} s timeout and up to ${RETRIES} retransmissions. Corruption is caught by the GCM tag and answered with a NACK.</div>`;
+  $("tDrop").oninput = e => { fault.drop = +e.target.value; $("dropLbl").textContent = fault.drop + "%"; };
+  $("tTamper").onclick = () => { fault.tamperNext = true; updateTools(); toast("The next frame you send will be corrupted in transit"); };
+  $("tReplayMine").onclick = () => { if (!lastSentEnv || lastSentEnv.k !== "frame") { toast("Send a message first"); return; } relay.send(JSON.parse(JSON.stringify(lastSentEnv))); log("WARN", "Replayed the last frame verbatim"); };
+}
+
+/* ============================== Setup flow ============================== */
+let ROOM = "";
+function pickRole(r) {
+  ME.role = r;
+  document.querySelectorAll(".role").forEach(b => { b.classList.toggle("sel", b.dataset.role === r); b.setAttribute("aria-checked", b.dataset.role === r); });
+  $("fName").style.visibility = r === "client" ? "visible" : "hidden";
+  $("fPsk").style.visibility = r === "sniffer" ? "hidden" : "visible";
+  $("btnJoin").textContent = r === "server" ? "Start server" : r === "client" ? "Connect" : "Start capturing";
+}
+document.querySelectorAll(".role").forEach(b => b.addEventListener("click", () => pickRole(b.dataset.role)));
+const genRoom = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s = ""; for (const b of rand(5)) s += a[b % a.length]; return s; };
+$("inRoom").value = (params.get("room") || genRoom()).toUpperCase();
+if (params.get("psk")) $("inPsk").value = params.get("psk");
+try { const n = localStorage.getItem("cns-aat1-name"); if (n) $("inName").value = n; } catch (e) {}
+pickRole(params.get("role") === "client" ? "client" : params.get("role") === "sniffer" ? "sniffer" : "server");
+if (params.get("role") === "client") $("joinNote").textContent = "Type your name. The server will see it next to every message you send.";
+
+$("btnJoin").addEventListener("click", join);
+$("inName").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+
+async function join() {
+  ROOM = $("inRoom").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  if (!ROOM) { toast("Enter a room code"); return; }
+  if (ME.role === "client") {
+    ME.name = $("inName").value.trim().slice(0, 24);
+    if (!ME.name) { toast("Enter your name"); $("inName").focus(); return; }
+    try { localStorage.setItem("cns-aat1-name", ME.name); } catch (e) {}
+  } else ME.name = ME.role === "server" ? "Server" : "Eavesdropper";
+  ME.pskText = $("inPsk").value;
+  ME.psk = await sha256(enc.encode(ME.pskText));
+  await detectKx();
+  $("btnJoin").disabled = true;
+  relay = new Relay(ROOM, env => onEnvelope(env).catch(e => { console.error(e); log("ERROR", String(e.message || e)); }));
+  await relay.start();
+  $("setup").classList.add("hidden"); $("ws").classList.remove("hidden");
+  $("roomLbl").textContent = ROOM;
+  const u = new URL(location.href); u.search = ""; u.searchParams.set("room", ROOM);
+  if (ME.role === "client") u.searchParams.set("role", "client");
+  if (ME.role === "sniffer") u.searchParams.set("role", "sniffer");
+  history.replaceState(null, "", u);
+  setupWorkspace();
+  beat(); relay.send({ k: "who", to: "*" });
+  setInterval(beat, 3000);
+  addEventListener("pagehide", () => relay.send({ k: "bye", to: "*" }));
+  if (ME.role === "client") clientConnect();
+}
+
+function setupWorkspace() {
+  const base = new URL(location.href); base.search = "";
+  const clientUrl = base + "?room=" + ROOM + "&role=client" + (relay.mode === "local" ? "&local" : "");
+  const sniffUrl = base + "?room=" + ROOM + "&role=sniffer" + (relay.mode === "local" ? "&local" : "");
+  $("shareLink").textContent = clientUrl;
+  $("btnCopy").onclick = () => navigator.clipboard.writeText(clientUrl).then(() => toast("Client link copied"));
+  $("btnCopySniff").onclick = () => navigator.clipboard.writeText(sniffUrl).then(() => toast("Eavesdropper link copied"));
+  try { const q = qrcode(0, "M"); q.addData(clientUrl); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 3, margin: 0 }); } catch (e) {}
+  if (ME.role === "server") {
+    $("meTitle").textContent = "Server"; $("meTag").textContent = "Server.java";
+    $("termTitle").textContent = "Server terminal"; $("termTag").textContent = "java Server";
+    $("chatTitle").textContent = "Messages from and to clients";
+    $("msgIn").placeholder = "Reply to the selected client, or to all";
+    log("INFO", `Server listening in room ${ROOM} (${relay.mode === "internet" ? "internet relay" : "same-device relay"})`);
+    log("INFO", `Pre-shared key loaded, key exchange ${KX_LABEL}, cipher AES-256-GCM`);
+    sysBubble(`Server started in room ${ROOM}. Waiting for clients. Open the client link on another browser.`, "good");
+  } else if (ME.role === "client") {
+    $("meTitle").textContent = "Client · " + ME.name; $("meTag").textContent = "Client.java";
+    $("peersTitle").textContent = "In this room"; $("shareCard").classList.add("hidden");
+    $("termTitle").textContent = "Client terminal"; $("termTag").textContent = "java Client --name " + ME.name;
+    $("chatTitle").textContent = "Messages with the server";
+    $("msgIn").value = "Hello server, this is " + ME.name;
+  } else {
+    $("meTitle").textContent = "Eavesdropper"; $("meTag").textContent = "SnifferProxy.java";
+    $("peersTitle").textContent = "Hosts seen"; $("chatCard").classList.add("hidden"); $("sniffCard").classList.remove("hidden");
+    $("termTitle").textContent = "Sniffer log"; $("termTag").textContent = "java SnifferProxy";
+    $("shareCard").classList.add("hidden");
+    $("sniffBody").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) selectCapture(+tr.dataset.i); });
+    log("INFO", `Capturing every frame in room ${ROOM}. No pre-shared key.`, "sniffer");
+  }
+  if (relay.mode === "local" && !params.has("local")) sysBubble("The internet relay could not be reached, so this page is using a same-device relay. Open the client link in another tab of this browser, or check your network and reload.", "bad");
+  renderMe(); renderPeers(); fillTargets(); updateTools();
+  $("btnSend").onclick = send;
+  $("msgIn").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+}
+async function send() {
+  const text = $("msgIn").value.trim(); if (!text) return;
+  $("msgIn").value = "";
+  if (ME.role === "server") await serverSend(text); else await clientSend(text);
+  $("msgIn").focus();
+}
+
+/* theme */
+try { if (localStorage.getItem("cns-theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}
+$("themeBtn").onclick = () => { const l = document.documentElement.classList.toggle("light"); try { localStorage.setItem("cns-theme", l ? "light" : "dark"); } catch (e) {} };
+window.__live = { ME, links, peers, stats, bubbles, captured, get relay() { return relay; } };
+</script>
+</body>
+</html>

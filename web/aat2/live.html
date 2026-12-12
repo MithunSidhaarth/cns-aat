@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNS AAT 2 · Live XYZ company network between browsers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F17;--surf:#121826;--surf2:#172033;--surf3:#1D2840;--line:rgba(232,234,237,.09);--line2:rgba(232,234,237,.16);
+  --text:#E8EAED;--muted:#9AA0A6;--faint:#6B7280;
+  --blue:#4285F4;--green:#34A853;--red:#EA4335;--yellow:#FBBC04;
+  --blueT:#8AB4F8;--greenT:#81C995;--redT:#F28B82;--yellowT:#FDD663;
+  --blueS:rgba(66,133,244,.14);--greenS:rgba(52,168,83,.14);--redS:rgba(234,67,53,.14);--yellowS:rgba(251,188,4,.14);
+  --dev:#4285F4;--prod:#34A853;--adm:#FBBC04;--wan:#8E96A3;--node:#141B2B;
+  --term:#070A10;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+  --sans:"Google Sans","Roboto Flex",Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+html.light{
+  --bg:#F6F8FC;--surf:#FFFFFF;--surf2:#EEF2F8;--surf3:#E3E9F3;--line:rgba(60,64,67,.10);--line2:rgba(60,64,67,.18);
+  --text:#1F1F1F;--muted:#5F6368;--faint:#80868B;
+  --blueT:#1A73E8;--greenT:#188038;--redT:#C5221F;--yellowT:#B06000;
+  --blueS:rgba(66,133,244,.10);--greenS:rgba(52,168,83,.10);--redS:rgba(234,67,53,.09);--yellowS:rgba(251,188,4,.16);
+  --dev:#1A73E8;--prod:#188038;--adm:#E37400;--wan:#80868B;--node:#FFFFFF;
+  --term:#0F1420;--shadow:0 1px 2px rgba(60,64,67,.12),0 6px 20px rgba(60,64,67,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+a{color:var(--blueT)}
+.mono{font-family:var(--mono)}
+button{font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--text);background:var(--surf2);border:1px solid var(--line2);border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .2s,transform .15s}
+button:hover:not(:disabled){background:var(--surf3)}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.primary{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(66,133,244,.35)}
+button.primary:hover:not(:disabled){background:#5a95f5}
+button.small{padding:6px 12px;font-size:12.5px}
+input,select{font-family:var(--sans);font-size:14px;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;background:var(--surf2);color:var(--text);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--blueT);box-shadow:0 0 0 3px var(--blueS)}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px;color:var(--text);text-decoration:none;white-space:nowrap}
+.mark{display:grid;grid-template-columns:repeat(2,8px);gap:3px}.mark i{width:8px;height:8px;border-radius:50%}
+.mark i:nth-child(1){background:#4285F4}.mark i:nth-child(2){background:#EA4335}.mark i:nth-child(3){background:#FBBC04}.mark i:nth-child(4){background:#34A853}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--muted);background:var(--surf);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.dot.on{background:var(--green);box-shadow:0 0 0 3px var(--greenS)}
+.dot.wait{background:var(--yellow);box-shadow:0 0 0 3px var(--yellowS)}
+.iconbtn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;background:transparent;border-color:transparent}
+.iconbtn svg{width:19px;height:19px;fill:var(--muted)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:14.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card h2 .tag{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400}
+.card .body{padding:16px 18px}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+
+.setup{max-width:1000px;margin:40px auto 60px}
+.setup h1{font-size:36px;line-height:1.15;font-weight:500;margin:10px 0 10px;letter-spacing:-.01em}
+.setup h1 .g{background:linear-gradient(90deg,#8AB4F8,#81C995 50%,#FDD663);-webkit-background-clip:text;background-clip:text;color:transparent}
+.setup .lead{color:var(--muted);font-size:15.5px;max-width:780px;margin:0 0 26px}
+.depts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.dept{text-align:left;border-radius:18px;padding:18px;background:var(--surf);border:1.5px solid var(--line2);display:flex;flex-direction:column;gap:4px;white-space:normal}
+.dept b{font-size:16px;font-weight:500}
+.dept span{color:var(--muted);font-size:12.5px;font-weight:400;font-family:var(--mono)}
+.dept.sel{background:var(--surf2)}
+.dept .sw{width:30px;height:6px;border-radius:3px;margin-bottom:8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.steps div{padding:14px 16px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);font-size:13px}
+.steps b{display:block;color:var(--text);font-weight:500;margin-bottom:4px}
+
+.ws{display:grid;grid-template-columns:300px minmax(0,1fr) 400px;gap:16px;margin:18px auto 40px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.grp{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 2px 6px;display:flex;align-items:center;gap:8px}
+.grp:first-child{margin-top:0}
+.grp i{width:10px;height:10px;border-radius:3px}
+.host{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);margin-bottom:6px;background:var(--surf2);cursor:pointer;width:100%;text-align:left;font-weight:400}
+.host.sel{border-color:var(--blueT);background:var(--blueS)}
+.host .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;flex:none;font-size:13px}
+.host .nm{font-weight:500;font-size:13.5px}
+.host .ip{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.host .me{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--surf3);color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+
+svg#topo{width:100%;height:auto;display:block}
+svg#topo text{font-family:var(--sans);fill:var(--text)}
+svg#topo .lbl{font-size:12px;font-weight:500}
+svg#topo .sub{font-size:10px;fill:var(--muted);font-family:var(--mono)}
+svg#topo .wan{stroke:var(--wan);stroke-width:3;cursor:pointer}
+svg#topo .wan.down{stroke:var(--red);stroke-dasharray:7 6;opacity:.8}
+svg#topo .wanhit{stroke:transparent;stroke-width:22;cursor:pointer}
+svg#topo .lan{stroke:var(--line2);stroke-width:2}
+svg#topo .rtr{fill:var(--node);stroke-width:2.5}
+svg#topo .pc rect{fill:var(--node);stroke-width:1.6}
+svg#topo .pc.me rect{stroke-width:3}
+svg#topo .pc{cursor:pointer}
+svg#topo .pc.sel rect{fill:var(--blueS)}
+svg#topo .path{fill:none;stroke:var(--yellow);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+svg#topo .pkt{filter:drop-shadow(0 0 6px rgba(253,214,99,.9))}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:0 18px 14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+.actions .tgt{font-size:13px;color:var(--muted);margin-right:4px}
+.actions .tgt b{color:var(--text);font-weight:500}
+.actions input{flex:1;min-width:180px;border-radius:999px}
+.cmd{display:flex;gap:0;align-items:center;background:var(--term);border-radius:0 0 20px 20px;padding:0 14px 12px}
+.cmd span{font-family:var(--mono);font-size:12px;color:#81C995;white-space:nowrap}
+.cmd input{background:transparent;border:none;color:#E8EAED;font-family:var(--mono);font-size:12px;padding:8px 6px;box-shadow:none !important}
+pre.term{margin:0;background:var(--term);color:#C9D1D9;font-family:var(--mono);font-size:12px;line-height:1.55;padding:12px 14px 4px;height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+pre.term .t{color:#6B7280}pre.term .w{color:#FDD663}pre.term .e{color:#F28B82}pre.term .g{color:#81C995}pre.term .b{color:#8AB4F8}
+.inbox{max-height:380px;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.im{padding:10px 12px;border-radius:16px;background:var(--surf2);border:1px solid var(--line);cursor:pointer}
+.im.out{background:var(--blueS);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.im.sys{background:transparent;border-style:dashed;color:var(--muted);font-size:12.5px;cursor:default}
+.im .who{font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.im .who span{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--muted)}
+.im .txt{white-space:pre-wrap;word-break:break-word;margin:2px 0 4px;font-size:14.5px}
+.im .via{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+table.pdu{width:100%;border-collapse:collapse;font-size:11.5px}
+table.pdu th{text-align:left;color:var(--muted);font-weight:500;padding:5px 6px;border-bottom:1px solid var(--line)}
+table.pdu td{padding:5px 6px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;vertical-align:top}
+.links{display:flex;flex-direction:column;gap:8px}
+.lnk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surf2);font-size:13px}
+.lnk .nm{flex:1}.lnk .nm small{display:block;font-family:var(--mono);color:var(--muted);font-size:11px}
+.sw{position:relative;width:40px;height:22px;border-radius:999px;background:var(--green);border:none;padding:0;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:21px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.off{background:var(--red)}.sw.off:after{left:3px}
+pre.rt{margin:0;font-family:var(--mono);font-size:10.5px;line-height:1.5;white-space:pre;overflow-x:auto;color:var(--text)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surf3);border:1px solid var(--line2);padding:10px 18px;border-radius:999px;font-size:13px;z-index:50;box-shadow:var(--shadow);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.share{display:flex;gap:12px;align-items:center}
+.share #qr{background:#fff;border-radius:12px;padding:6px;line-height:0;flex:none}
+.share #qr:empty{display:none}
+.share .lk{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--muted)}
+@media (max-width:1240px){.ws{grid-template-columns:280px minmax(0,1fr)}.ws .col.right{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.ws,.ws .col.right{grid-template-columns:1fr;display:flex}.depts,.fields,.steps{grid-template-columns:1fr}.setup h1{font-size:28px}nav .chip.opt{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="./"><span class="mark"><i></i><i></i><i></i><i></i></span><span>CNS AAT 2 <span class="muted" style="font-weight:400">· Live network</span></span></a>
+  <div class="chips">
+    <span class="chip opt">Room <b id="roomLbl">none</b></span>
+    <span class="chip"><span class="dot" id="netDot"></span><span id="netLbl">Not connected</span></span>
+    <a class="chip opt" href="./" style="text-decoration:none">Packet trace simulator</a>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</div></nav>
+
+<main class="wrap" id="setup">
+  <div class="setup">
+    <span class="chip"><b style="color:var(--greenT)">AAT 2</b> Every browser becomes a PC on the XYZ network</span>
+    <h1>Plug your browser into a department.<br><span class="g">Ping and message the others for real.</span></h1>
+    <p class="lead">Each browser joins the XYZ company network as a PC. Its router hands it an address from the VLSM plan over DHCP, then you can ping, trace or message any other PC. Packets really travel to the other browser, take the OSPF shortest path across the serial WAN links, lose one TTL per router, and the reply time you see is measured, not invented. Pull a WAN link and every browser in the room reroutes.</p>
+    <div class="depts" role="radiogroup">
+      <button class="dept sel" data-d="DEV" role="radio" aria-checked="true"><i class="sw" style="background:var(--dev)"></i><b>Development</b><span>VLAN 10 · 192.168.10.0/25</span><span>76 PCs · gateway .1</span></button>
+      <button class="dept" data-d="PROD" role="radio" aria-checked="false"><i class="sw" style="background:var(--prod)"></i><b>Production</b><span>VLAN 20 · 192.168.10.128/26</span><span>54 PCs · gateway .129</span></button>
+      <button class="dept" data-d="ADM" role="radio" aria-checked="false"><i class="sw" style="background:var(--adm)"></i><b>Administrative</b><span>VLAN 30 · 192.168.10.192/27</span><span>18 PCs · gateway .193</span></button>
+    </div>
+    <div class="fields">
+      <div><label for="inName">PC name (other PCs see it)</label><input id="inName" maxlength="20" placeholder="e.g. Mithun-PC" autocomplete="off"></div>
+      <div><label for="inRoom">Room code (same on every browser)</label><input id="inRoom" maxlength="12" class="mono" autocomplete="off"></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="primary" id="btnJoin" style="padding:12px 26px;font-size:15px">Connect to the network</button>
+      <span class="muted" style="font-size:13px">Open the invite link on a second browser or phone and pick a different department to see routing across the WAN.</span>
+    </div>
+    <div class="steps">
+      <div><b>1. Join</b>Pick a department and a name. DHCP gives you an address, the switch puts you in the department VLAN.</div>
+      <div><b>2. Invite</b>Open the invite link on another browser. Choose another department so traffic has to cross routers.</div>
+      <div><b>3. Ping and message</b>Click a PC, then Ping, Tracert or send a message. Toggle a WAN link to watch OSPF reroute.</div>
+    </div>
+  </div>
+</main>
+
+<main class="wrap ws hidden" id="ws">
+  <div class="col left">
+    <section class="card">
+      <h2><span id="meTitle">This PC</span><span class="tag" id="meTag">ipconfig</span></h2>
+      <div class="body"><dl class="kv" id="meKv"></dl></div>
+    </section>
+    <section class="card">
+      <h2><span>PCs on the network</span><span class="tag" id="hostCount">1</span></h2>
+      <div class="body" id="hosts"></div>
+    </section>
+    <section class="card">
+      <h2><span>Invite another PC</span><span class="tag">same room</span></h2>
+      <div class="body share"><div id="qr"></div><div><div class="lk" id="shareLink"></div><button class="small" id="btnCopy" style="margin-top:8px">Copy invite link</button></div></div>
+    </section>
+  </div>
+
+  <div class="col mid">
+    <section class="card">
+      <h2><span>Live topology</span><span class="tag" id="topoTag">click a PC to select it · click a WAN link to fail it</span></h2>
+      <svg id="topo" viewBox="0 0 820 540" role="img" aria-label="Network topology"></svg>
+      <div class="legend"><span><i style="background:var(--dev)"></i>Development</span><span><i style="background:var(--prod)"></i>Production</span><span><i style="background:var(--adm)"></i>Administrative</span><span><i style="background:var(--yellow)"></i>Packet path</span><span><i style="background:var(--red)"></i>Link down</span></div>
+      <div class="actions">
+        <span class="tgt">To <b id="tgtLbl">select a PC</b></span>
+        <button id="btnPing" disabled>Ping</button>
+        <button id="btnTrace" disabled>Tracert</button>
+        <input id="msgIn" maxlength="300" placeholder="Message to the selected PC" autocomplete="off">
+        <button class="primary" id="btnMsg" disabled>Send</button>
+        <button id="btnBcast" title="Broadcast to every PC in my VLAN">VLAN broadcast</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2><span>Command prompt</span><span class="tag" id="promptTag">C:\&gt;</span></h2>
+      <pre class="term" id="term"></pre>
+      <div class="cmd"><span id="ps1">C:\&gt;</span><input id="cmdIn" autocomplete="off" spellcheck="false" placeholder="ping, tracert, msg, ipconfig, arp -a, show ip route, help" aria-label="Command"></div>
+    </section>
+  </div>
+
+  <div class="col right">
+    <section class="card">
+      <h2><span>Messages</span><span class="tag" id="inCount">0 received</span></h2>
+      <div class="inbox" id="inbox"><div class="im sys">Messages you send and receive appear here with the sender's name, address and the route the packet took.</div></div>
+    </section>
+    <section class="card">
+      <h2><span>PDU inspector</span><span class="tag" id="pduTag">last packet</span></h2>
+      <div class="body" id="pdu"><div class="empty">Ping or message another PC to see how the frame is rewritten at each hop.</div></div>
+    </section>
+    <section class="card">
+      <h2><span>WAN links and OSPF</span><span class="tag">shared by every PC in the room</span></h2>
+      <div class="body"><div class="links" id="links"></div></div>
+    </section>
+    <section class="card">
+      <h2><span id="rtTitle">show ip route</span><span class="tag">OSPF area 0</span></h2>
+      <div class="body"><pre class="rt" id="rt"></pre></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+const SB_URL = "https://skijunsfrspxmhdbrbva.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNraWp1bnNmcnNweG1oZGJyYnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2ODI5NzQsImV4cCI6MjEwNzI1ODk3NH0.6DOLtLwf6H-vdLlc2UlHIscvG49_2uHR2zR0beKxfO4";
+const APP = "cns-aat2";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ts = () => new Date().toTimeString().slice(0, 8);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, "0")).join("");
+const params = new URLSearchParams(location.search);
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2400); }
+function setNet(state, label) { $("netDot").className = "dot " + state; $("netLbl").textContent = label; }
+
+class Relay {
+  constructor(room, onMessage) { this.room = room; this.onMessage = onMessage; this.mode = null; }
+  async start() {
+    if (!params.has("local") && window.supabase) {
+      try { await this.startSupabase(); return; } catch (e) { console.warn("Realtime relay failed, using same-device relay", e); }
+    }
+    this.mode = "local"; this.bc = new BroadcastChannel(APP + ":" + this.room);
+    this.bc.onmessage = e => this.onMessage(e.data); setNet("wait", "Same-device relay (tabs only)");
+  }
+  startSupabase() {
+    return new Promise((resolve, reject) => {
+      setNet("wait", "Connecting to relay");
+      const client = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 40 } } });
+      const ch = client.channel(APP + ":" + this.room, { config: { broadcast: { self: false, ack: false } } });
+      ch.on("broadcast", { event: "p" }, ({ payload }) => this.onMessage(payload));
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 8000);
+      ch.subscribe(status => {
+        if (status === "SUBSCRIBED") { this.mode = "internet"; setNet("on", "Relay online · internet"); if (!done) { done = true; clearTimeout(timer); this.ch = ch; resolve(); } }
+        else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) { if (!done) { done = true; clearTimeout(timer); reject(new Error(status)); } else setNet("wait", "Relay reconnecting"); }
+      });
+    });
+  }
+  send(env) { env.from = ME.id; if (this.mode === "internet") this.ch.send({ type: "broadcast", event: "p", payload: env }); else if (this.bc) this.bc.postMessage(env); }
+}
+
+/* ============================ Network model (configs.txt) ============================ */
+const ipn = s => s.split(".").reduce((a, b) => a * 256 + +b, 0);
+const ips = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255].join(".");
+const DEPTS = {
+  DEV: { name: "Development", vlan: 10, net: "192.168.10.0", mask: "255.255.255.128", pfx: 25, gw: "192.168.10.1", sw: "SW-DEV", swip: "192.168.10.2", rtr: "R-DEV", first: 3, last: 126, bcast: "192.168.10.127", color: "var(--dev)", hex: "#4285F4" },
+  PROD: { name: "Production", vlan: 20, net: "192.168.10.128", mask: "255.255.255.192", pfx: 26, gw: "192.168.10.129", sw: "SW-PROD", swip: "192.168.10.130", rtr: "R-PROD", first: 131, last: 190, bcast: "192.168.10.191", color: "var(--prod)", hex: "#34A853" },
+  ADM: { name: "Administrative", vlan: 30, net: "192.168.10.192", mask: "255.255.255.224", pfx: 27, gw: "192.168.10.193", sw: "SW-ADM", swip: "192.168.10.194", rtr: "R-ADM", first: 195, last: 222, bcast: "192.168.10.223", color: "var(--adm)", hex: "#E8A800" },
+};
+const RTR_DEPT = { "R-DEV": "DEV", "R-PROD": "PROD", "R-ADM": "ADM" };
+const RID = { "R-DEV": "1.1.1.1", "R-PROD": "2.2.2.2", "R-ADM": "3.3.3.3" };
+const WAN = {
+  WAN1: { a: "R-DEV", b: "R-PROD", net: "192.168.10.224", ia: "192.168.10.225", ib: "192.168.10.226", fa: "Se0/0/0", fb: "Se0/0/0" },
+  WAN2: { a: "R-PROD", b: "R-ADM", net: "192.168.10.228", ia: "192.168.10.229", ib: "192.168.10.230", fa: "Se0/0/1", fb: "Se0/0/0" },
+  WAN3: { a: "R-DEV", b: "R-ADM", net: "192.168.10.232", ia: "192.168.10.233", ib: "192.168.10.234", fa: "Se0/0/1", fb: "Se0/0/1" },
+};
+const SERIAL_COST = 64, GIG_COST = 1;
+let linkState = { WAN1: true, WAN2: true, WAN3: true }, linkVer = 0, linkBy = "";
+const deptOfIp = ip => { const n = ipn(ip); for (const [k, d] of Object.entries(DEPTS)) { const m = ipn(d.mask), net = ipn(d.net); if ((n & m) >>> 0 === net) return k; } return null; };
+const neighbours = r => Object.entries(WAN).filter(([k, l]) => linkState[k] && (l.a === r || l.b === r)).map(([k, l]) => ({ link: k, peer: l.a === r ? l.b : l.a, outIf: l.a === r ? l.fa : l.fb, inIf: l.a === r ? l.fb : l.fa, nextIp: l.a === r ? l.ib : l.ia }));
+/** Dijkstra over the routers using the link states everyone shares. */
+function spf(src) {
+  const dist = { [src]: 0 }, prev = {}, done = new Set();
+  while (true) {
+    let u = null; for (const r in dist) if (!done.has(r) && (u === null || dist[r] < dist[u])) u = r;
+    if (u === null) break; done.add(u);
+    for (const n of neighbours(u)) { const d = dist[u] + SERIAL_COST; if (dist[n.peer] === undefined || d < dist[n.peer]) { dist[n.peer] = d; prev[n.peer] = { r: u, ...n }; } }
+  }
+  return { dist, prev };
+}
+function routerPath(a, b) {
+  if (a === b) return [{ r: a }];
+  const { prev } = spf(a); if (!prev[b]) return null;
+  const hops = []; let cur = b;
+  while (cur !== a) { const p = prev[cur]; hops.unshift({ r: cur, inIf: p.inIf, inIp: p.nextIp, viaLink: p.link }); cur = p.r; }
+  const first = hops.length ? neighbours(a).find(n => n.peer === hops[0].r) : null;
+  return [{ r: a, outIf: first && first.outIf }, ...hops];
+}
+/** Full hop list from one PC to another: PC, switch, routers, switch, PC. */
+function computePath(src, dst) {
+  const sd = DEPTS[src.dept], dd = DEPTS[dst.dept];
+  if (src.dept === dst.dept) return { ok: true, nodes: [src.id, sd.sw, dst.id], routers: [], hops: [{ dev: src.name, in: "", out: "Fa0", l2: "Ethernet" }, { dev: sd.sw, in: "Fa0/" + src.port, out: "Fa0/" + dst.port, l2: "VLAN " + sd.vlan }, { dev: dst.name, in: "Fa0", out: "", l2: "Ethernet" }] };
+  const rp = routerPath(sd.rtr, dd.rtr);
+  if (!rp) return { ok: false, nodes: [src.id, sd.sw, sd.rtr], routers: [sd.rtr] };
+  const nodes = [src.id, sd.sw, ...rp.map(x => x.r), dd.sw, dst.id];
+  return { ok: true, nodes, routers: rp.map(x => x.r), rp };
+}
+function routeTable(r) {
+  const { dist, prev } = spf(r);
+  const firstHop = t => { let cur = t; while (prev[cur] && prev[cur].r !== r) cur = prev[cur].r; return prev[cur]; };
+  const lines = [];
+  const add = (code, net, pfx, ad, cost, via, iface) => lines.push({ code, net, pfx, ad, cost, via, iface });
+  for (const [k, d] of Object.entries(DEPTS)) {
+    if (d.rtr === r) add("C", d.net, d.pfx, 0, 0, null, "GigabitEthernet0/0");
+    else if (dist[d.rtr] !== undefined) { const h = firstHop(d.rtr); add("O", d.net, d.pfx, 110, dist[d.rtr] + GIG_COST, h.nextIp, "Serial" + h.outIf.slice(2)); }
+  }
+  for (const [k, l] of Object.entries(WAN)) {
+    if ((l.a === r || l.b === r) && linkState[k]) { add("C", l.net, 30, 0, 0, null, "Serial" + (l.a === r ? l.fa : l.fb).slice(2)); continue; }
+    const opts = [l.a, l.b].filter(x => dist[x] !== undefined && linkState[k]).map(x => ({ x, c: dist[x] + SERIAL_COST }));
+    if (!opts.length) continue;
+    const best = Math.min(...opts.map(o => o.c));
+    for (const o of opts.filter(o => o.c === best)) { const h = firstHop(o.x); if (h) add("O", l.net, 30, 110, best, h.nextIp, "Serial" + h.outIf.slice(2)); }
+  }
+  lines.sort((a, b) => ipn(a.net) - ipn(b.net));
+  let out = `${r}# show ip route\nCodes: C - connected, O - OSPF\n\nGateway of last resort is not set\n\n     192.168.10.0/24 is variably subnetted\n`;
+  let lastNet = "";
+  for (const x of lines) {
+    const pre = x.net === lastNet ? "                " : `${x.code}       ${(x.net + "/" + x.pfx).padEnd(19)}`;
+    out += x.code === "C" ? `${pre}is directly connected, ${x.iface}\n` : `${x.net === lastNet ? "                         " : pre}[${x.ad}/${x.cost}] via ${x.via}, ${x.iface}\n`;
+    lastNet = x.net;
+  }
+  return out;
+}
+
+/* ============================ State ============================ */
+const ME = { id: rid(), name: "", dept: "DEV", ip: null, mac: null, port: 0, ready: false };
+const hosts = new Map(); // id -> {name, dept, ip, mac, port, last}
+const arpCache = new Map();
+let relay, ROOM = "", selected = null;
+const pendingPings = new Map();
+const macFor = id => "00d0.ba" + id.slice(0, 2) + "." + id.slice(2, 6);
+const RMAC = { "R-DEV": "0001.4211.0a01", "R-PROD": "0001.4211.1401", "R-ADM": "0001.4211.1e01" };
+const allHosts = () => [{ id: ME.id, name: ME.name, dept: ME.dept, ip: ME.ip, mac: ME.mac, port: ME.port, me: true }, ...[...hosts.entries()].filter(([, h]) => h.ip).map(([id, h]) => ({ id, ...h }))];
+const hostById = id => allHosts().find(h => h.id === id);
+const hostByIp = ip => allHosts().find(h => h.ip === ip);
+const hostByName = n => allHosts().find(h => h.name.toLowerCase() === n.toLowerCase());
+
+function out(text, cls) {
+  const t = $("term");
+  t.insertAdjacentHTML("beforeend", (cls ? `<span class="${cls}">` : "") + esc(text) + (cls ? "</span>" : "") + "\n");
+  while (t.childNodes.length > 1500) t.removeChild(t.firstChild);
+  t.scrollTop = t.scrollHeight;
+}
+
+/* ============================ Envelopes ============================ */
+function onEnvelope(env) {
+  if (!env || env.from === ME.id) return;
+  switch (env.k) {
+    case "beat": return onBeat(env);
+    case "who": if (ME.ip || ME.leasing) beat(); return;
+    case "bye": hosts.delete(env.from); renderHosts(); drawTopo(); return;
+    case "link": return onLink(env);
+    case "arp-req": return onArpReq(env);
+    case "arp-rep": return onArpRep(env);
+    case "pkt": return onPacket(env);
+  }
+}
+function beat() { relay.send({ k: "beat", name: ME.name, dept: ME.dept, ip: ME.ip, mac: ME.mac, port: ME.port, linkVer, linkState, linkBy }); }
+function onBeat(env) {
+  const known = hosts.get(env.from);
+  hosts.set(env.from, { name: env.name, dept: env.dept, ip: env.ip, mac: env.mac, port: env.port, last: Date.now() });
+  if (env.linkVer > linkVer || (env.linkVer === linkVer && env.linkVer > 0 && env.linkBy > linkBy)) applyLinks(env.linkState, env.linkVer, env.linkBy, true);
+  if (ME.ip && env.ip === ME.ip && env.from < ME.id) {
+    out(`%IP-4-DUPADDR: Duplicate address ${ME.ip} detected (also used by ${env.name}). Requesting a new lease.`, "e");
+    releaseAndLease();
+  }
+  if (!known || known.ip !== env.ip || known.name !== env.name) { renderHosts(); drawTopo(); if (!known && env.ip && ME.ready) out(`${env.name} joined ${DEPTS[env.dept].name} as ${env.ip}`, "t"); }
+}
+setInterval(() => { const now = Date.now(); let ch = false; for (const [id, h] of hosts) if (now - h.last > 20000) { hosts.delete(id); ch = true; out(`${h.name} (${h.ip}) left the network`, "t"); } if (ch) { renderHosts(); drawTopo(); } }, 3000);
+
+/* ------------------------------ DHCP ------------------------------ */
+async function lease() {
+  const d = DEPTS[ME.dept];
+  ME.leasing = true;
+  out(`Connecting ${ME.name} to ${d.sw} port Fa0/${ME.port}, access VLAN ${d.vlan}`, "t");
+  relay.send({ k: "who" });
+  out(`DHCPDISCOVER  0.0.0.0 -> 255.255.255.255  from ${ME.mac}`, "b");
+  await sleep(1300);
+  for (let tries = 0; tries < 6; tries++) {
+    const used = new Set(allHosts().filter(h => !h.me && h.dept === ME.dept).map(h => h.ip));
+    let n = d.first; while (used.has(ips(ipn("192.168.10.0") + n)) && n <= d.last) n++;
+    if (tries > 0) { n = d.first + Math.floor(Math.random() * Math.min(20, d.last - d.first)); while (used.has(ips(ipn("192.168.10.0") + n)) && n <= d.last) n++; }
+    if (n > d.last) { out("DHCP pool exhausted", "e"); return; }
+    const ip = ips(ipn("192.168.10.0") + n);
+    out(`DHCPOFFER     ${d.gw} -> ${ip}  (pool ${d.rtr === "R-ADM" ? "ADMIN" : ME.dept}, excluded ${d.gw} and ${d.swip})`, "b");
+    out(`DHCPREQUEST   0.0.0.0 -> 255.255.255.255  requesting ${ip}`, "b");
+    // gratuitous ARP probe: does anyone already own this address?
+    conflict = false; probing = ip;
+    relay.send({ k: "arp-req", tip: ip, dept: ME.dept, probe: true });
+    await sleep(700);
+    probing = null;
+    if (conflict) { out(`ARP probe: ${ip} is already in use, declining the offer`, "w"); continue; }
+    ME.ip = ip; ME.leasing = false;
+    out(`DHCPACK       ${d.gw} -> ${ip}  mask ${d.mask}  gateway ${d.gw}`, "g");
+    return;
+  }
+}
+let conflict = false, probing = null;
+async function releaseAndLease() { ME.ip = null; ME.ready = false; renderMe(); await lease(); ME.ready = true; renderMe(); renderHosts(); drawTopo(); beat(); }
+
+/* ------------------------------ ARP ------------------------------ */
+function onArpReq(env) {
+  if (probing && env.tip === probing && env.from < ME.id) conflict = true;
+  if (env.dept !== ME.dept || env.tip !== ME.ip) return;
+  relay.send({ k: "arp-rep", to: env.from, ip: ME.ip, mac: ME.mac, probe: env.probe });
+  if (!env.probe) out(`ARP: ${hosts.get(env.from)?.name || "a host"} asked who has ${ME.ip}; replied ${ME.mac}`, "t");
+}
+const arpWaiters = new Map();
+function onArpRep(env) {
+  if (env.to !== ME.id) return;
+  if (env.probe) { conflict = true; return; }
+  arpCache.set(env.ip, { mac: env.mac, type: "dynamic" });
+  const w = arpWaiters.get(env.ip); if (w) { w(env.mac); arpWaiters.delete(env.ip); }
+}
+async function resolveMac(ip) {
+  if (arpCache.has(ip)) return arpCache.get(ip).mac;
+  const d = DEPTS[ME.dept];
+  if (ip === d.gw) { out(`ARP request: who has ${ip}? tell ${ME.ip}`, "t"); arpCache.set(ip, { mac: RMAC[d.rtr], type: "dynamic" }); out(`ARP reply:   ${ip} is at ${RMAC[d.rtr]} (${d.rtr} Gi0/0)`, "t"); return RMAC[d.rtr]; }
+  out(`ARP request: who has ${ip}? tell ${ME.ip}  (broadcast in VLAN ${d.vlan})`, "t");
+  const mac = await new Promise(res => { arpWaiters.set(ip, res); relay.send({ k: "arp-req", tip: ip, dept: ME.dept }); setTimeout(() => { if (arpWaiters.has(ip)) { arpWaiters.delete(ip); res(null); } }, 2500); });
+  if (mac) out(`ARP reply:   ${ip} is at ${mac}`, "t"); else out(`ARP: no reply for ${ip}`, "e");
+  return mac;
+}
+
+/* ------------------------------ link state ------------------------------ */
+function toggleLink(k) {
+  const ns = { ...linkState, [k]: !linkState[k] };
+  applyLinks(ns, linkVer + 1, ME.id, false);
+  relay.send({ k: "link", linkState: ns, linkVer, linkBy: ME.id, who: ME.name, link: k });
+}
+function onLink(env) {
+  if (env.linkVer > linkVer || (env.linkVer === linkVer && env.linkBy > linkBy)) {
+    applyLinks(env.linkState, env.linkVer, env.linkBy, false);
+    toast(`${env.who} turned ${env.link} ${env.linkState[env.link] ? "up" : "down"}`);
+  }
+}
+function applyLinks(ns, ver, by, quiet) {
+  const changed = Object.keys(ns).filter(k => ns[k] !== linkState[k]);
+  linkState = { ...ns }; linkVer = ver; linkBy = by;
+  for (const k of changed) {
+    const l = WAN[k];
+    out(`%LINK-3-UPDOWN: ${l.a} ${l.fa} <-> ${l.b} ${l.fb} (${k} ${l.net}/30) changed state to ${ns[k] ? "up" : "down"}`, ns[k] ? "g" : "e");
+    out(`%OSPF-5-ADJCHG: Process 1, Nbr ${RID[l.b]} on ${l.fa} from ${ns[k] ? "LOADING to FULL" : "FULL to DOWN"}. SPF recalculated in every router.`, ns[k] ? "g" : "w");
+  }
+  renderLinks(); renderRoute(); drawTopo();
+}
+
+/* ------------------------------ packets ------------------------------ */
+async function sendPacket(dstHost, proto, payload, extra = {}) {
+  const me = hostById(ME.id);
+  const p = computePath(me, dstHost);
+  const d = DEPTS[ME.dept];
+  if (!p.ok) return { unreachable: true, path: p };
+  const nextHopIp = dstHost.dept === ME.dept ? dstHost.ip : d.gw;
+  const mac = await resolveMac(nextHopIp);
+  if (!mac) return { arpFail: true };
+  const pid = rid();
+  const ttl = 128 - p.routers.length;
+  relay.send({ k: "pkt", to: dstHost.id, pid, proto, src: ME.ip, dst: dstHost.ip, ttl0: 128, payload, nodes: p.nodes, srcName: ME.name, srcDept: ME.dept, t0: performance.now(), ...extra });
+  animatePath(p.nodes);
+  showPdu(me, dstHost, p, proto, payload);
+  return { pid, ttl, path: p };
+}
+async function onPacket(env) {
+  if (env.bcast) { if (env.srcDept !== ME.dept) return; }
+  else if (env.to !== ME.id) return;
+  if (!env.bcast && env.dst !== ME.ip) return; // stale address: frame dropped by the NIC
+  const src = hostById(env.from) || { id: env.from, name: env.srcName, dept: env.srcDept, ip: env.src, port: 0 };
+  const routers = env.nodes.filter(n => RTR_DEPT[n]).length;
+  const ttl = env.ttl0 - routers;
+  animatePath(env.nodes, true);
+  if (env.srcDept === ME.dept && src.mac && !env.bcast) arpCache.set(env.src, { mac: src.mac, type: "dynamic" });
+  if (env.proto === "echo") {
+    // reply along this PC's own shortest path back
+    const back = computePath(hostById(ME.id), src);
+    if (!back.ok) return;
+    relay.send({ k: "pkt", to: env.from, pid: env.pid, proto: "echo-reply", src: ME.ip, dst: env.src, ttl0: 128, nodes: back.nodes, srcName: ME.name, srcDept: ME.dept, t0: env.t0, bytes: env.bytes });
+    if (!onPacket.pings) onPacket.pings = {};
+    const k = env.from; onPacket.pings[k] = (onPacket.pings[k] || 0) + 1;
+    if (onPacket.pings[k] % 4 === 1) out(`ICMP echo request from ${env.srcName} (${env.src}) arrived with TTL=${ttl}, replying`, "t");
+  } else if (env.proto === "echo-reply") {
+    const w = pendingPings.get(env.pid); if (w) { pendingPings.delete(env.pid); w({ ttl, rtt: performance.now() - env.t0, nodes: env.nodes }); }
+  } else if (env.proto === "msg") {
+    addMsg({ dir: "in", who: env.srcName, ip: env.src, dept: env.srcDept, text: env.payload, nodes: env.nodes, ttl, bcast: env.bcast, from: env.from });
+    if (!env.bcast) relay.send({ k: "pkt", to: env.from, pid: env.pid, proto: "msg-ack", src: ME.ip, dst: env.src, ttl0: 128, nodes: computePath(hostById(ME.id), src).nodes || [], srcName: ME.name, srcDept: ME.dept, t0: env.t0 });
+    toast(`Message from ${env.srcName}`);
+  } else if (env.proto === "msg-ack") {
+    const w = pendingPings.get(env.pid); if (w) { pendingPings.delete(env.pid); w({ ttl, rtt: performance.now() - env.t0 }); }
+  } else if (env.proto === "trace") {
+    relay.send({ k: "pkt", to: env.from, pid: env.pid, proto: "echo-reply", src: ME.ip, dst: env.src, ttl0: 128, nodes: computePath(hostById(ME.id), src).nodes, srcName: ME.name, srcDept: ME.dept, t0: env.t0 });
+  }
+}
+const waitReply = (pid, ms) => new Promise(res => { pendingPings.set(pid, res); setTimeout(() => { if (pendingPings.has(pid)) { pendingPings.delete(pid); res(null); } }, ms); });
+
+/* ------------------------------ commands ------------------------------ */
+let busy = false;
+function resolveTarget(arg) { if (!arg) return null; return hostByIp(arg) || hostByName(arg) || null; }
+async function cmdPing(arg) {
+  const d = DEPTS[ME.dept];
+  const h = resolveTarget(arg);
+  if (!h) { out(`Ping request could not find host ${arg}. Check the name or address.`, "e"); return; }
+  if (h.me) { out(`Pinging ${h.ip} with 32 bytes of data:`); for (let i = 0; i < 4; i++) { out(`Reply from ${h.ip}: bytes=32 time<1ms TTL=128`); await sleep(250); } return; }
+  out(`\nPinging ${h.name} [${h.ip}] with 32 bytes of data:`);
+  const times = []; let rx = 0, ttlSeen = 0;
+  for (let i = 0; i < 4; i++) {
+    const r = await sendPacket(h, "echo", null, { bytes: 32 });
+    if (r.unreachable) { out(`Reply from ${d.gw}: Destination host unreachable.`, "e"); await sleep(900); continue; }
+    if (r.arpFail) { out("Request timed out.", "e"); continue; }
+    const rep = await waitReply(r.pid, 3000);
+    if (!rep) { out("Request timed out.", "e"); continue; }
+    rx++; const ms = Math.max(1, Math.round(rep.rtt)); times.push(ms); ttlSeen = rep.ttl;
+    out(`Reply from ${h.ip}: bytes=32 time=${ms}ms TTL=${rep.ttl}`, "g");
+    if (i === 0) { const hopsTxt = r.path.nodes.map(n => hostById(n)?.name || n).join(" > "); out(`   path: ${hopsTxt}`, "t"); }
+    await sleep(Math.max(0, 1000 - ms));
+  }
+  out(`\nPing statistics for ${h.ip}:\n    Packets: Sent = 4, Received = ${rx}, Lost = ${4 - rx} (${Math.round((4 - rx) * 25)}% loss),`);
+  if (times.length) out(`Approximate round trip times in milli-seconds:\n    Minimum = ${Math.min(...times)}ms, Maximum = ${Math.max(...times)}ms, Average = ${Math.round(times.reduce((a, b) => a + b, 0) / times.length)}ms`);
+  if (ttlSeen) out(`(TTL ${ttlSeen} = 128 - ${128 - ttlSeen} router hop${128 - ttlSeen === 1 ? "" : "s"}. Times are real round trips between the two browsers through the relay.)`, "t");
+}
+async function cmdTrace(arg) {
+  const h = resolveTarget(arg);
+  if (!h) { out(`Unable to resolve target system name ${arg}.`, "e"); return; }
+  const me = hostById(ME.id), p = computePath(me, h);
+  out(`\nTracing route to ${h.name} [${h.ip}]\nover a maximum of 30 hops:\n`);
+  if (!p.ok) { out(`  1    <1 ms    <1 ms    <1 ms  ${DEPTS[ME.dept].gw}\n  2  ${DEPTS[ME.dept].gw} reports: Destination net unreachable.`, "e"); return; }
+  let hop = 1;
+  if (!h.me && p.rp) {
+    for (let i = 0; i < p.rp.length; i++) {
+      const x = p.rp[i], ip = i === 0 ? DEPTS[ME.dept].gw : x.inIp;
+      out(`  ${String(hop++).padStart(2)}    <1 ms    <1 ms    <1 ms  ${ip}  [${x.r}${i === 0 ? " Gi0/0" : " " + x.inIf}]  (TTL=${i + 1} expired here)`);
+      await sleep(350);
+    }
+  }
+  const r = await sendPacket(h, "trace", null);
+  const rep = r.pid ? await waitReply(r.pid, 3000) : null;
+  if (rep) { const ms = Math.max(1, Math.round(rep.rtt)); out(`  ${String(hop).padStart(2)}  ${String(ms).padStart(4)} ms ${String(ms).padStart(4)} ms ${String(ms).padStart(4)} ms  ${h.ip}  [${h.name}]`, "g"); }
+  else out(`  ${String(hop).padStart(2)}     *        *        *     Request timed out.`, "e");
+  out("\nTrace complete.");
+}
+async function cmdMsg(h, text) {
+  if (!h || h.me) { toast("Pick another PC"); return; }
+  const id = addMsg({ dir: "out", who: h.name, ip: h.ip, dept: h.dept, text, status: "sending" });
+  const r = await sendPacket(h, "msg", text);
+  if (r.unreachable) { setMsg(id, { status: "unreachable", nodes: r.path.nodes }); out(`Message to ${h.name}: destination network unreachable (no OSPF route)`, "e"); return; }
+  if (r.arpFail) { setMsg(id, { status: "failed" }); return; }
+  setMsg(id, { nodes: r.path.nodes, ttl: r.ttl });
+  out(`Message to ${h.name} (${h.ip}) sent: "${text}"`, "t");
+  const rep = await waitReply(r.pid, 4000);
+  setMsg(id, rep ? { status: "delivered", rtt: Math.round(rep.rtt) } : { status: "no reply" });
+}
+async function cmdBroadcast(text) {
+  const d = DEPTS[ME.dept];
+  relay.send({ k: "pkt", to: "*", bcast: true, pid: rid(), proto: "msg", src: ME.ip, dst: d.bcast, ttl0: 128, payload: text, nodes: [ME.id, d.sw], srcName: ME.name, srcDept: ME.dept, t0: performance.now() });
+  const n = allHosts().filter(h => !h.me && h.dept === ME.dept).length;
+  addMsg({ dir: "out", who: `everyone in VLAN ${d.vlan} (${d.bcast})`, ip: d.bcast, dept: ME.dept, text, status: `delivered to ${n} PC${n === 1 ? "" : "s"}`, nodes: [ME.id, d.sw] });
+  out(`Broadcast to ${d.bcast}: flooded by ${d.sw} to every port in VLAN ${d.vlan}. ${d.rtr} does not forward broadcasts, so other departments never see it.`, "t");
+}
+function cmdIpconfig() {
+  const d = DEPTS[ME.dept];
+  out(`\nFastEthernet0 Connection:\n   Connection-specific DNS Suffix..: \n   Physical Address................: ${ME.mac}\n   IPv4 Address....................: ${ME.ip}\n   Subnet Mask.....................: ${d.mask}\n   Default Gateway.................: ${d.gw}\n   DHCP Server.....................: ${d.gw}\n   VLAN............................: ${d.vlan} (${d.name})`);
+}
+async function runCmd(line) {
+  line = line.trim(); if (!line) return;
+  out(`C:\\>${line}`, "b");
+  const [c, ...rest] = line.split(/\s+/); const arg = rest[0];
+  if (busy) { out("Another command is still running.", "w"); return; }
+  busy = true;
+  try {
+    switch (c.toLowerCase()) {
+      case "ping": await cmdPing(arg); break;
+      case "tracert": case "traceroute": await cmdTrace(arg); break;
+      case "msg": { const h = resolveTarget(arg); if (!h) out(`Unknown host ${arg}`, "e"); else await cmdMsg(h, rest.slice(1).join(" ") || "hello"); break; }
+      case "ipconfig": cmdIpconfig(); break;
+      case "arp": out("\n  Internet Address      Physical Address      Type"); if (!arpCache.size) out("  No ARP entries found."); for (const [ip, e] of arpCache) out(`  ${ip.padEnd(22)}${e.mac.padEnd(22)}${e.type}`); break;
+      case "show": out(routeTable(DEPTS[ME.dept].rtr)); break;
+      case "cls": case "clear": $("term").textContent = ""; break;
+      case "hosts": for (const h of allHosts()) out(`  ${h.name.padEnd(18)}${h.ip.padEnd(18)}${DEPTS[h.dept].name}${h.me ? "  (this PC)" : ""}`); break;
+      case "help": out("  ping <ip|name>      ICMP echo, 4 packets, real round trip time\n  tracert <ip|name>   hop by hop route through the routers\n  msg <ip|name> text  send a text message to another PC\n  ipconfig            this PC's DHCP lease\n  arp -a              ARP cache\n  show ip route       routing table of this PC's gateway router\n  hosts               every PC in the room\n  cls                 clear the screen"); break;
+      default: out(`'${c}' is not recognized as an internal or external command. Type help.`, "e");
+    }
+  } finally { busy = false; }
+}
+
+/* ============================ UI ============================ */
+let msgSeq = 0; const msgs = new Map(); let inCount = 0;
+function addMsg(m) {
+  const id = "m" + (++msgSeq); m.id = id; m.time = ts(); msgs.set(id, m);
+  if ($("inbox").querySelector(".sys")) $("inbox").innerHTML = "";
+  const el = document.createElement("div"); el.id = id; el.className = "im " + (m.dir === "out" ? "out" : "");
+  el.onclick = () => { if (m.nodes) { animatePath(m.nodes, m.dir === "in"); if (m.from) selectHost(m.from); } };
+  $("inbox").appendChild(el); renderMsg(id);
+  $("inbox").scrollTop = $("inbox").scrollHeight;
+  if (m.dir === "in") { inCount++; $("inCount").textContent = inCount + " received"; }
+  return id;
+}
+function setMsg(id, patch) { Object.assign(msgs.get(id), patch); renderMsg(id); }
+function renderMsg(id) {
+  const m = msgs.get(id), el = $(id);
+  const col = DEPTS[m.dept]?.hex || "#888";
+  const via = m.nodes ? m.nodes.map(n => hostById(n)?.name || (n.length === 8 && !RTR_DEPT[n] ? "PC" : n)).join(" → ") : "";
+  const st = m.dir === "out" ? (m.status === "delivered" ? `✓ delivered · ${m.rtt} ms round trip` : m.status) : (m.bcast ? `VLAN broadcast` : `arrived with TTL ${m.ttl}`);
+  el.innerHTML = `<div class="who"><b style="color:${col}">${m.dir === "out" ? "To " : ""}${esc(m.who)}</b><span>${esc(m.ip)} · ${m.time}</span></div><div class="txt">${esc(m.text)}</div><div class="via">${esc(via)}${via ? " · " : ""}${esc(st || "")}</div>`;
+}
+function renderMe() {
+  const d = DEPTS[ME.dept];
+  $("meTitle").textContent = ME.name; $("meTag").textContent = d.name;
+  const rows = [["IPv4 address", ME.ip || "requesting (DHCP)"], ["Subnet mask", d.mask + " (/" + d.pfx + ")"], ["Default gateway", d.gw + " (" + d.rtr + ")"], ["VLAN", d.vlan + " " + d.name], ["Switch port", d.sw + " Fa0/" + ME.port], ["MAC", ME.mac], ["Room", ROOM]];
+  $("meKv").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+}
+function renderHosts() {
+  const all = allHosts().filter(h => h.ip || h.me);
+  $("hostCount").textContent = all.length + " PC" + (all.length === 1 ? "" : "s");
+  let html = "";
+  for (const [k, d] of Object.entries(DEPTS)) {
+    const list = all.filter(h => h.dept === k).sort((a, b) => ipn(a.ip || "0.0.0.0") - ipn(b.ip || "0.0.0.0"));
+    html += `<div class="grp"><i style="background:${d.color}"></i>${d.name} · VLAN ${d.vlan}</div>`;
+    html += list.length ? list.map(h => `<button class="host ${selected === h.id ? "sel" : ""}" data-id="${esc(h.id)}"><span class="av" style="background:${d.hex}">${esc((h.name || "?")[0].toUpperCase())}</span><span style="min-width:0"><span class="nm">${esc(h.name)}</span><br><span class="ip">${esc(h.ip || "no address yet")}</span></span>${h.me ? `<span class="me">this PC</span>` : ""}</button>`).join("") : `<div class="empty">No PC here yet</div>`;
+  }
+  $("hosts").innerHTML = html;
+  $("hosts").querySelectorAll(".host").forEach(b => b.onclick = () => selectHost(b.dataset.id));
+  if (selected && !hostById(selected)) selectHost(null);
+}
+function selectHost(id) {
+  if (id === ME.id) id = null;
+  selected = id;
+  const h = id ? hostById(id) : null;
+  $("tgtLbl").textContent = h ? `${h.name} (${h.ip})` : "select a PC";
+  ["btnPing", "btnTrace", "btnMsg"].forEach(b => $(b).disabled = !h);
+  $("msgIn").placeholder = h ? `Message to ${h.name}` : "Message to the selected PC";
+  renderHosts(); drawTopo();
+  if (h) { const p = computePath(hostById(ME.id), h); highlight(p.nodes); }
+}
+function renderLinks() {
+  $("links").innerHTML = Object.entries(WAN).map(([k, l]) => `<div class="lnk"><div class="nm">${k}: ${l.a} ${l.fa} ↔ ${l.b} ${l.fb}<small>${l.net}/30 · ${l.ia} ↔ ${l.ib} · cost ${SERIAL_COST}</small></div><button class="sw ${linkState[k] ? "" : "off"}" data-k="${k}" aria-label="Toggle ${k}" title="${linkState[k] ? "Link up: click to fail it" : "Link down: click to restore it"}"></button></div>`).join("");
+  $("links").querySelectorAll(".sw").forEach(b => b.onclick = () => toggleLink(b.dataset.k));
+}
+function renderRoute() { $("rtTitle").textContent = DEPTS[ME.dept].rtr + "# show ip route"; $("rt").textContent = routeTable(DEPTS[ME.dept].rtr).split("\n").slice(4).join("\n"); }
+function showPdu(src, dst, p, proto, payload) {
+  const d1 = DEPTS[src.dept], d2 = DEPTS[dst.dept];
+  const ipHdr = `${src.ip} → ${dst.ip}`;
+  const what = proto === "echo" ? "ICMP echo request, 32 B" : proto === "trace" ? "ICMP echo (tracert)" : `TCP data "${String(payload).slice(0, 24)}"`;
+  const rows = [];
+  if (src.dept === dst.dept) {
+    rows.push([src.name, "Fa0", `${src.mac} → ${dst.mac || "?"}`, ipHdr, 128]);
+    rows.push([d1.sw, `Fa0/${src.port} → Fa0/${dst.port}`, "unchanged (layer 2 switch)", ipHdr, 128]);
+    rows.push([dst.name, "Fa0", "delivered", ipHdr, 128]);
+  } else {
+    let ttl = 128;
+    rows.push([src.name, "Fa0", `${src.mac} → ${RMAC[d1.rtr]}`, ipHdr, ttl]);
+    rows.push([d1.sw, `Fa0/${src.port} → Gi0/1`, "unchanged, VLAN " + d1.vlan, ipHdr, ttl]);
+    p.rp.forEach((x, i) => {
+      ttl--;
+      const last = i === p.rp.length - 1;
+      rows.push([x.r, `${i === 0 ? "Gi0/0" : x.inIf} → ${last ? "Gi0/0" : p.rp[i + 1].inIf ? neighbours(x.r).find(n => n.peer === p.rp[i + 1].r).outIf : ""}`, last ? `${RMAC[x.r]} → ${dst.mac || "?"}` : "HDLC serial (no MAC)", ipHdr, ttl]);
+    });
+    rows.push([d2.sw, `Gi0/1 → Fa0/${dst.port}`, "unchanged, VLAN " + d2.vlan, ipHdr, ttl]);
+    rows.push([dst.name, "Fa0", "delivered", ipHdr, ttl]);
+  }
+  $("pduTag").textContent = what;
+  $("pdu").innerHTML = `<table class="pdu"><thead><tr><th>Device</th><th>Interfaces</th><th>Layer 2</th><th>TTL</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table><div class="muted" style="font-size:12px;margin-top:8px">Layer 3 stays <span class="mono">${esc(ipHdr)}</span> end to end. Each router rewrites the layer 2 header and lowers the TTL by one.</div>`;
+}
+
+/* ------------------------------ topology drawing ------------------------------ */
+const POS = { "R-DEV": [250, 110], "R-PROD": [570, 110], "R-ADM": [410, 255], "SW-DEV": [110, 245], "SW-PROD": [710, 245], "SW-ADM": [410, 385] };
+const PC_BASE = { DEV: [110, 340], PROD: [710, 340], ADM: [410, 465] };
+function pcPos() {
+  const pos = {};
+  for (const k of Object.keys(DEPTS)) {
+    const list = allHosts().filter(h => h.dept === k && (h.ip || h.me)).sort((a, b) => ipn(a.ip || "0.0.0.0") - ipn(b.ip || "0.0.0.0"));
+    const [cx, cy] = PC_BASE[k], per = 4, maxShow = 8;
+    list.slice(0, maxShow).forEach((h, i) => { const row = Math.floor(i / per), inRow = Math.min(per, list.length - row * per, maxShow - row * per), col = i % per; pos[h.id] = [cx + (col - (inRow - 1) / 2) * 50, cy + row * 52]; });
+    list.slice(maxShow).forEach(h => pos[h.id] = [cx, cy + 52]);
+  }
+  return pos;
+}
+let lastPcPos = {};
+function nodePos(n) { return POS[n] || lastPcPos[n]; }
+function drawTopo() {
+  if (!ME.mac) return;
+  const pp = pcPos(); lastPcPos = pp;
+  let s = "";
+  for (const [k, l] of Object.entries(WAN)) {
+    const [x1, y1] = POS[l.a], [x2, y2] = POS[l.b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    s += `<line class="wan ${linkState[k] ? "" : "down"}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="wanhit" data-k="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${k}: click to ${linkState[k] ? "fail" : "restore"} this link</title></line>`;
+    const off = k === "WAN1" ? -14 : 0, dx = k === "WAN2" ? 52 : k === "WAN3" ? -52 : 0;
+    s += `<text class="sub" x="${mx + dx}" y="${my + off}" text-anchor="middle">${k} ${l.net}/30${linkState[k] ? "" : " DOWN"}</text>`;
+  }
+  for (const [k, d] of Object.entries(DEPTS)) {
+    const [rx, ry] = POS[d.rtr], [sx, sy] = POS[d.sw];
+    s += `<line class="lan" x1="${rx}" y1="${ry}" x2="${sx}" y2="${sy}"/>`;
+    for (const h of allHosts().filter(h => h.dept === k && pp[h.id])) { const [px, py] = pp[h.id]; s += `<line class="lan" x1="${sx}" y1="${sy}" x2="${px}" y2="${py - 12}"/>`; }
+  }
+  s += `<g id="hl"></g>`;
+  for (const [k, d] of Object.entries(DEPTS)) {
+    const [rx, ry] = POS[d.rtr];
+    s += `<g><circle class="rtr" cx="${rx}" cy="${ry}" r="24" stroke="${d.hex}"/><path d="M${rx - 10} ${ry - 4}h20l-5-5M${rx + 10} ${ry + 4}h-20l5 5" stroke="${d.hex}" stroke-width="2.2" fill="none"/><text class="lbl" x="${rx}" y="${ry - 32}" text-anchor="middle">${d.rtr}</text><text class="sub" x="${rx}" y="${ry - 46}" text-anchor="middle">${d.gw}</text></g>`;
+    const [sx, sy] = POS[d.sw];
+    s += `<g><rect x="${sx - 30}" y="${sy - 13}" width="60" height="26" rx="7" fill="var(--node)" stroke="${d.hex}" stroke-width="2"/><text class="sub" x="${sx}" y="${sy + 4}" text-anchor="middle" style="fill:var(--text)">${d.sw}</text><text class="sub" x="${sx}" y="${sy - 20}" text-anchor="middle">VLAN ${d.vlan} · ${d.net}/${d.pfx}</text></g>`;
+  }
+  for (const h of allHosts()) {
+    if (!pp[h.id]) continue; const [px, py] = pp[h.id], d = DEPTS[h.dept];
+    s += `<g class="pc ${h.me ? "me" : ""} ${selected === h.id ? "sel" : ""}" data-id="${h.id}"><title>${esc(h.name)} ${esc(h.ip || "")}</title><rect x="${px - 18}" y="${py - 12}" width="36" height="24" rx="5" stroke="${d.hex}"/><text class="sub" x="${px}" y="${py + 4}" text-anchor="middle" style="fill:var(--text);font-size:10px">.${h.ip ? h.ip.split(".")[3] : "?"}</text><text x="${px}" y="${py + 25}" text-anchor="middle" style="font-size:10.5px;font-weight:${h.me ? 600 : 400}">${esc(h.name.length > 9 ? h.name.slice(0, 8) + "…" : h.name)}</text></g>`;
+  }
+  s += `<g id="anim"></g>`;
+  $("topo").innerHTML = s;
+  $("topo").querySelectorAll(".wanhit").forEach(l => l.addEventListener("click", () => toggleLink(l.dataset.k)));
+  $("topo").querySelectorAll(".pc").forEach(g => g.addEventListener("click", () => selectHost(g.dataset.id)));
+  if (selected && hostById(selected)) { const p = computePath(hostById(ME.id), hostById(selected)); highlight(p.nodes); }
+}
+function highlight(nodes) {
+  const g = $("hl"); if (!g || !nodes) return;
+  const pts = nodes.map(nodePos).filter(Boolean);
+  g.innerHTML = pts.length > 1 ? `<polyline class="path" points="${pts.map(p => p.join(",")).join(" ")}" opacity=".35"/>` : "";
+}
+function animatePath(nodes, incoming) {
+  const g = $("anim"); if (!g || !nodes) return;
+  const pts = nodes.map(nodePos).filter(Boolean); if (pts.length < 2) return;
+  const id = "a" + rid();
+  g.insertAdjacentHTML("beforeend", `<g id="${id}"><polyline class="path" points="${pts.map(p => p.join(",")).join(" ")}" opacity="0"/><circle class="pkt" r="7" fill="${incoming ? "#81C995" : "#FDD663"}" cx="${pts[0][0]}" cy="${pts[0][1]}"/></g>`);
+  const grp = $(id), dot = grp.querySelector("circle"), line = grp.querySelector("polyline");
+  line.setAttribute("opacity", ".85");
+  const segs = []; let total = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(l); total += l; }
+  const dur = 250 * segs.length, t0 = performance.now();
+  const step = now => {
+    let f = Math.min(1, (now - t0) / dur), dist = f * total, i = 0;
+    while (i < segs.length - 1 && dist > segs[i]) { dist -= segs[i]; i++; }
+    const r = segs[i] ? Math.min(1, dist / segs[i]) : 1;
+    dot.setAttribute("cx", pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r); dot.setAttribute("cy", pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r);
+    if (f < 1) requestAnimationFrame(step); else setTimeout(() => grp.remove(), 500);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ============================ Setup ============================ */
+let pickedDept = "DEV";
+function pickDept(d) { pickedDept = d; document.querySelectorAll(".dept").forEach(b => { const on = b.dataset.d === d; b.classList.toggle("sel", on); b.style.borderColor = on ? DEPTS[d].hex : ""; b.setAttribute("aria-checked", on); }); }
+document.querySelectorAll(".dept").forEach(b => b.onclick = () => pickDept(b.dataset.d));
+const genRoom = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s = ""; for (const b of crypto.getRandomValues(new Uint8Array(5))) s += a[b % a.length]; return s; };
+$("inRoom").value = (params.get("room") || genRoom()).toUpperCase();
+pickDept(DEPTS[params.get("dept")] ? params.get("dept") : (params.get("room") ? "PROD" : "DEV"));
+try { const n = localStorage.getItem("cns-aat2-name"); if (n) $("inName").value = n; } catch (e) {}
+$("btnJoin").onclick = join;
+$("inName").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+
+async function join() {
+  ROOM = $("inRoom").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  ME.name = $("inName").value.trim().replace(/\s+/g, "-").slice(0, 20);
+  if (!ROOM) { toast("Enter a room code"); return; }
+  if (!ME.name) { toast("Give your PC a name"); $("inName").focus(); return; }
+  try { localStorage.setItem("cns-aat2-name", ME.name); } catch (e) {}
+  ME.dept = pickedDept; ME.mac = macFor(ME.id); ME.port = 3 + (parseInt(ME.id.slice(0, 2), 16) % 20);
+  $("btnJoin").disabled = true;
+  relay = new Relay(ROOM, e => { try { onEnvelope(e); } catch (err) { console.error(err); } });
+  await relay.start();
+  $("setup").classList.add("hidden"); $("ws").classList.remove("hidden");
+  $("roomLbl").textContent = ROOM;
+  const u = new URL(location.href); u.search = ""; u.searchParams.set("room", ROOM); history.replaceState(null, "", u);
+  const inv = new URL(location.href); inv.search = ""; inv.searchParams.set("room", ROOM); if (relay.mode === "local") inv.searchParams.set("local", "");
+  $("shareLink").textContent = inv.href;
+  $("btnCopy").onclick = () => navigator.clipboard.writeText(inv.href).then(() => toast("Invite link copied"));
+  try { const q = qrcode(0, "M"); q.addData(inv.href); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 3, margin: 0 }); } catch (e) {}
+  $("ps1").textContent = `${ME.name}> `;
+  renderMe(); renderHosts(); renderLinks(); renderRoute(); drawTopo();
+  out(`Packet Tracer PC Command Line 1.0 · ${ME.name} · room ${ROOM} · ${relay.mode === "internet" ? "internet relay" : "same-device relay"}`, "t");
+  if (relay.mode === "local" && !params.has("local")) out("The internet relay could not be reached. Only other tabs in this browser can join. Check the network and reload.", "e");
+  setInterval(() => { if (ME.ip) beat(); }, 3000);
+  addEventListener("pagehide", () => relay.send({ k: "bye" }));
+  await lease();
+  ME.ready = true;
+  renderMe(); renderHosts(); drawTopo(); beat();
+  out(`Type help for commands, or click a PC in the topology.`, "t");
+  $("cmdIn").focus();
+}
+$("cmdIn").addEventListener("keydown", e => {
+  if (e.key === "Enter") { const v = e.target.value; e.target.value = ""; hist.unshift(v); hi = -1; runCmd(v); }
+  else if (e.key === "ArrowUp") { if (hi < hist.length - 1) e.target.value = hist[++hi]; e.preventDefault(); }
+  else if (e.key === "ArrowDown") { e.target.value = hi > 0 ? hist[--hi] : (hi = -1, ""); e.preventDefault(); }
+});
+const hist = []; let hi = -1;
+$("btnPing").onclick = () => { const h = hostById(selected); if (h) runCmd("ping " + h.ip); };
+$("btnTrace").onclick = () => { const h = hostById(selected); if (h) runCmd("tracert " + h.ip); };
+const sendMsg = () => { const h = hostById(selected), t = $("msgIn").value.trim(); if (!h) { toast("Select a PC first"); return; } if (!t) return; $("msgIn").value = ""; cmdMsg(h, t); };
+$("btnMsg").onclick = sendMsg;
+$("msgIn").addEventListener("keydown", e => { if (e.key === "Enter") sendMsg(); });
+$("btnBcast").onclick = () => { const t = $("msgIn").value.trim() || `Hello VLAN ${DEPTS[ME.dept].vlan}, this is ${ME.name}`; $("msgIn").value = ""; cmdBroadcast(t); };
+try { if (localStorage.getItem("cns-theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}
+$("themeBtn").onclick = () => { const l = document.documentElement.classList.toggle("light"); try { localStorage.setItem("cns-theme", l ? "light" : "dark"); } catch (e) {} };
+window.__live = { ME, hosts, get linkState() { return linkState; }, routeTable, computePath };
+</script>
+</body>
+</html>
