@@ -6,149 +6,284 @@
 <title>XYZ company network · packet trace simulator · CNS AAT 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B0F17">
 <style>
   :root{
-    --ink:#1B2733; --navy:#1F3A5F; --steel:#4F6D8A; --mist:#8FA3B8; --paper:#F6F5F1;
-    --panel:#FFFFFF; --rule:#D9D6CE; --copper:#B5562F; --sage:#2E6B4F; --brick:#9B2C2C; --sand:#C9B48A;
-    --dev:#1F3A5F; --prod:#4F6D8A; --adm:#B5562F;
-    --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+    --bg:#0B0F17; --surface:#121826; --surface2:#182032; --surface3:#1F2940; --glass:rgba(24,32,50,.62);
+    --text:#E8EAED; --muted:#9AA0A6; --faint:#6F7782; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14); --grid:rgba(255,255,255,.06);
+    --dev:#4285F4; --prod:#34A853; --adm:#FBBC04; --bad:#EA4335; --wan:#8E96A3; --wandown:#EA4335;
+    --req:#F28B82; --rep:#81C995; --node:#141B2B; --primary:#8AB4F8; --on-primary:#0B1A33; --primary-c:rgba(138,180,248,.14);
+    --term:#070A10; --termtext:#D7DCE2; --ink-on-adm:#1F1A00;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+    --shadow2:0 2px 6px rgba(0,0,0,.45),0 18px 48px rgba(0,0,0,.4);
+    --sans:"Google Sans Flex","Google Sans","Product Sans","Roboto Flex",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"Roboto Mono",ui-monospace,"SF Mono",Consolas,monospace;
+    --ease:cubic-bezier(.2,0,0,1); --ease-out:cubic-bezier(.05,.7,.1,1);
+    color-scheme:dark;
+  }
+  :root[data-theme=light]{
+    --bg:#F6F8FC; --surface:#FFFFFF; --surface2:#F1F4F9; --surface3:#E8EDF5; --glass:rgba(255,255,255,.72);
+    --text:#1F1F1F; --muted:#5F6368; --faint:#80868B; --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.14); --grid:rgba(0,0,0,.06);
+    --dev:#1A73E8; --prod:#188038; --adm:#E37400; --bad:#D93025; --wan:#80868B; --wandown:#D93025;
+    --req:#D93025; --rep:#188038; --node:#FFFFFF; --primary:#0B57D0; --on-primary:#FFFFFF; --primary-c:rgba(11,87,208,.09);
+    --term:#1B1F27; --termtext:#E3E6EA; --ink-on-adm:#FFFFFF;
+    --shadow:0 1px 2px rgba(60,64,67,.12),0 4px 16px rgba(60,64,67,.08);
+    --shadow2:0 2px 6px rgba(60,64,67,.15),0 18px 40px rgba(60,64,67,.14);
+    color-scheme:light;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
-  a{color:var(--navy)}
-  header{background:var(--panel);border-bottom:1px solid var(--rule)}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  body{transition:background .4s var(--ease),color .4s var(--ease)}
+  a{color:var(--primary)}
+  ::selection{background:var(--primary-c)}
   .wrap{max-width:1440px;margin:0 auto;padding:0 28px}
-  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 0 18px}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--steel);text-transform:uppercase;margin-bottom:6px}
-  h1{margin:0;font-size:24px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
-  .summary{margin:6px 0 0;color:#4a5866;max-width:820px}
-  .back{font-size:13px;text-decoration:none;border:1px solid var(--rule);padding:7px 12px;border-radius:6px;color:var(--ink);white-space:nowrap}
-  .back:hover{border-color:var(--steel)}
-  .kpis{display:flex;gap:28px;padding:0 0 16px;flex-wrap:wrap}
-  .kpi{display:flex;flex-direction:column}
-  .kpi b{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-  .kpi b.acc{color:var(--copper)}
-  .kpi span{font-size:12px;color:#5d6b78}
-  main{padding:22px 0 40px}
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
-  .card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 1px 2px rgba(27,39,51,.04)}
-  .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
-  .card-h h2{margin:0;font-size:14px;font-weight:600}
-  .card-h .sub{font-size:12px;color:#5d6b78}
-  .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);background:#FBFAF8}
-  .ctl{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4a5866}
-  select,input[type=text],input[type=number]{font-family:var(--sans);font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink)}
+
+  /* ---------- top app bar */
+  .appbar{position:fixed;inset:0 0 auto 0;z-index:50;height:64px;display:flex;align-items:center;transition:background .35s var(--ease),box-shadow .35s var(--ease),backdrop-filter .35s}
+  .appbar.solid{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 var(--line)}
+  .appbar .wrap{display:flex;align-items:center;gap:14px;width:100%}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:500;font-size:16px;letter-spacing:-.005em;color:var(--text);text-decoration:none}
+  .logo{display:grid;grid-template-columns:8px 8px;gap:3px;transform:rotate(45deg)}
+  .logo i{width:8px;height:8px;border-radius:50%}
+  .logo i:nth-child(1){background:#4285F4}.logo i:nth-child(2){background:#EA4335}.logo i:nth-child(3){background:#FBBC04}.logo i:nth-child(4){background:#34A853}
+  .brand small{color:var(--muted);font-weight:400;font-size:13px;margin-left:2px}
+  .appbar .spacer{flex:1}
+  .navlink{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;color:var(--text);text-decoration:none;font-size:13.5px;font-weight:500;border:1px solid var(--line2);transition:background .2s,border-color .2s;position:relative;overflow:hidden}
+  .navlink:hover{background:var(--primary-c);border-color:transparent}
+  .navlink svg{width:16px;height:16px;fill:currentColor}
+  .iconbtn{width:40px;height:40px;padding:0;border-radius:50%;display:inline-grid;place-items:center;border:0;background:transparent;color:var(--text)}
+  .iconbtn:hover{background:var(--primary-c)}
+  .iconbtn svg{width:20px;height:20px;fill:currentColor}
+
+  /* ---------- hero */
+  .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+  #heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:180px;background:linear-gradient(to bottom,transparent,var(--bg));z-index:-1;pointer-events:none}
+  .hero-in{position:relative;padding:120px 0 96px;max-width:780px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--muted);padding:6px 14px 6px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .eyebrow .pip{width:8px;height:8px;border-radius:50%;background:var(--prod);box-shadow:0 0 0 4px color-mix(in srgb,var(--prod) 25%,transparent);animation:pip 2.4s var(--ease) infinite}
+  @keyframes pip{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--prod) 0%,transparent)}}
+  .hero h1{margin:22px 0 0;font-size:clamp(40px,6.2vw,84px);line-height:1.02;font-weight:500;letter-spacing:-.035em;font-variation-settings:"opsz" 96}
+  .hero h1 .g{background:linear-gradient(92deg,var(--dev) 0%,#A142F4 38%,var(--bad) 62%,var(--adm) 82%,var(--prod) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 9s linear infinite}
+  @keyframes sheen{to{background-position:-200% 0}}
+  .hero p.lede{margin:22px 0 0;font-size:clamp(16px,1.45vw,19px);line-height:1.6;color:var(--muted);max-width:640px}
+  .hero .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+  .btn-xl{height:52px;padding:0 26px;font-size:15px !important;border-radius:999px !important;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+  .btn-xl svg{width:18px;height:18px;fill:currentColor}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:56px;max-width:760px}
+  .stat{padding:16px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .stat b{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .stat:nth-child(1) b{color:var(--dev)}.stat:nth-child(2) b{color:var(--prod)}.stat:nth-child(3) b{color:var(--adm)}.stat:nth-child(4) b{color:var(--bad)}
+  .scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:26px;height:40px;border-radius:14px;border:1.5px solid var(--line2);display:flex;justify-content:center;padding-top:7px}
+  .scrollcue i{width:4px;height:8px;border-radius:2px;background:var(--muted);animation:cue 1.8s var(--ease) infinite}
+  @keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+
+  /* ---------- section head */
+  .sec-head{display:flex;flex-direction:column;gap:18px;padding:32px 0 24px}
+  .kicker{font-size:13px;font-weight:500;color:var(--primary);letter-spacing:.02em}
+  .sec-head h2{margin:6px 0 0;font-size:clamp(26px,2.6vw,36px);font-weight:500;letter-spacing:-.02em;line-height:1.15}
+  .sec-head p{margin:8px 0 0;color:var(--muted);max-width:760px;font-size:15px}
+  .kpis{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+  .kpi{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .kpi b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  .kpi .k{width:8px;height:8px;border-radius:50%}
+
+  main{padding:0 0 64px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:20px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;transition:background .4s var(--ease),box-shadow .3s var(--ease)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 14px}
+  .card-h h2{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+  .card-h .sub{font-size:12.5px;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:4px 22px 16px}
+  .ctl{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:500}
+  select,input[type=text],input[type=number]{font-family:var(--sans);font-size:13px;height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface2);color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s}
+  select{padding-right:30px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+  select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-c)}
   input[type=text],input[type=number]{font-family:var(--mono)}
-  button{font-family:var(--sans);font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
-  button:hover{border-color:var(--steel)}
-  button.primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
-  button.primary:hover{background:#18304f}
-  button:disabled{opacity:.45;cursor:default}
-  .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
-  .seg button{border:0;border-radius:0;border-right:1px solid var(--rule);padding:6px 10px}
+  button{font-family:var(--sans);font-size:13px;font-weight:500;height:38px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--primary);cursor:pointer;position:relative;overflow:hidden;transition:background .2s var(--ease),border-color .2s,box-shadow .2s,transform .15s var(--ease);-webkit-tap-highlight-color:transparent}
+  button:hover{background:var(--primary-c)}
+  button:active{transform:scale(.97)}
+  button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  button.primary{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+  button.primary:hover{background:var(--primary);box-shadow:0 2px 10px color-mix(in srgb,var(--primary) 45%,transparent)}
+  button:disabled{opacity:.4;cursor:default}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.22;pointer-events:none;animation:rip .6s var(--ease-out) forwards}
+  @keyframes rip{to{transform:scale(1);opacity:0}}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;height:38px}
+  .seg button{border:0;border-radius:0;height:36px;border-right:1px solid var(--line2);padding:0 14px;color:var(--text)}
   .seg button:last-child{border-right:0}
-  .seg button.on{background:var(--ink);color:#fff}
-  .wan{font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:999px}
-  .wan .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage);margin-right:6px;vertical-align:1px}
-  .wan.down{background:#f6ecea;border-color:#e2c8c2;color:var(--brick)}
-  .wan.down .dot{background:var(--brick)}
+  .seg button.on{background:var(--primary-c);color:var(--primary)}
+  .wan{font-family:var(--mono);font-size:12px;height:32px;padding:0 12px;border-radius:8px;color:var(--text);background:var(--surface2);border-color:var(--line)}
+  .wan .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prod);margin-right:8px;vertical-align:0;box-shadow:0 0 8px var(--prod)}
+  .wan.down{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
+  .wan.down .dot{background:var(--bad);box-shadow:0 0 8px var(--bad)}
   .spacer{flex:1}
-  .hint{font-size:12px;color:#6b7884}
-  #topo{display:block;width:100%;height:auto}
-  .lbl{font-family:var(--mono);font-size:11px;fill:#4a5866}
-  .lbl-s{font-family:var(--mono);font-size:10.5px;fill:#6b7884}
-  .nm{font-family:var(--sans);font-weight:600;font-size:13px;fill:var(--ink)}
+  .hint{font-size:12px;color:var(--muted)}
+  .topo-wrap{margin:0 14px;border-radius:20px;background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--primary) 7%,transparent),transparent 60%),var(--surface2);border:1px solid var(--line);position:relative;overflow:hidden}
+  .topo-wrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+  #topo{display:block;width:100%;height:auto;position:relative}
+  .lbl{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+  .lbl-s{font-family:var(--mono);font-size:10.5px;fill:var(--faint)}
+  .nm{font-family:var(--sans);font-weight:500;font-size:13px;fill:var(--text)}
   .pc{cursor:pointer}
-  .pc:hover .scr{stroke-width:2}
-  .legend{display:flex;gap:18px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--rule);font-size:12px;color:#4a5866}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+  .pc .scr{transition:stroke-width .2s}
+  .pc:hover .scr{stroke-width:2.5}
+  .wanline{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--wan) 55%,transparent));transition:stroke .5s var(--ease)}
+  .wanline.down{stroke:var(--wandown) !important;stroke-dasharray:8 7;animation:dash 1.1s linear infinite;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--bad) 70%,transparent))}
+  @keyframes dash{to{stroke-dashoffset:-30}}
+  .lanline{filter:drop-shadow(0 0 4px currentColor)}
+  .hl{animation:hlpulse 2.4s ease-in-out infinite}
+  @keyframes hlpulse{50%{stroke-opacity:.32}}
+  .trail{animation:trailfade .55s linear forwards}
+  @keyframes trailfade{from{opacity:.75}to{opacity:0;transform:scale(.3)}}
+  .trail,.pulse{transform-box:fill-box;transform-origin:center}
+  .pulse{animation:pulse .8s var(--ease-out) forwards}
+  @keyframes pulse{from{transform:scale(.4);opacity:.95}to{transform:scale(3.2);opacity:0}}
+  .pkt{filter:drop-shadow(0 0 6px var(--pc,#fff))}
+  .legend{display:flex;gap:8px 18px;flex-wrap:wrap;padding:14px 22px 18px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
   /* inspector */
-  .insp{position:sticky;top:16px}
-  .step-head{padding:14px 16px;border-bottom:1px solid var(--rule)}
-  .step-count{font-family:var(--mono);font-size:11.5px;color:var(--steel);letter-spacing:.04em}
-  .step-dev{font-size:19px;font-weight:600;margin-top:2px}
-  .badge{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--rule);margin-left:8px;vertical-align:3px;font-weight:500}
-  .badge.req{color:var(--copper);border-color:#e3c5b6;background:#fbf3ef}
-  .badge.rep{color:var(--sage);border-color:#bfd6c9;background:#eef5f1}
-  .badge.err{color:var(--brick);border-color:#e2c8c2;background:#f6ecea}
-  .layers{display:flex;gap:6px;margin-top:10px}
-  .layers span{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--rule);color:#9aa6b1}
-  .layers span.on{border-color:var(--navy);color:var(--navy);background:#eef2f7}
+  .insp{position:sticky;top:80px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);box-shadow:var(--shadow2)}
+  .insp::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,color-mix(in srgb,var(--dev) 55%,transparent),transparent 35%,transparent 65%,color-mix(in srgb,var(--adm) 45%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .step-head{padding:6px 22px 16px}
+  .step-count{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  .step-dev{font-size:22px;font-weight:500;margin-top:2px;letter-spacing:-.01em}
+  .badge{display:inline-flex;align-items:center;height:24px;font-family:var(--mono);font-size:11px;padding:0 10px;border-radius:8px;margin-left:8px;vertical-align:3px;font-weight:500;border:1px solid transparent}
+  .badge.req{color:var(--req);background:color-mix(in srgb,var(--req) 14%,transparent);border-color:color-mix(in srgb,var(--req) 30%,transparent)}
+  .badge.rep{color:var(--rep);background:color-mix(in srgb,var(--rep) 14%,transparent);border-color:color-mix(in srgb,var(--rep) 30%,transparent)}
+  .badge.err{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+  .layers{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .layers span{font-family:var(--mono);font-size:11px;height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:8px;border:1px solid var(--line2);color:var(--faint);transition:all .3s var(--ease)}
+  .layers span.on{border-color:transparent;color:var(--on-primary);background:var(--primary);box-shadow:0 0 14px color-mix(in srgb,var(--primary) 40%,transparent)}
   .kv{width:100%;border-collapse:collapse}
-  .kv td{padding:8px 16px;border-bottom:1px solid #eeece6;vertical-align:top;font-size:12.5px}
-  .kv td:first-child{width:96px;color:#6b7884;padding-right:4px}
+  .kv td{padding:9px 22px;border-top:1px solid var(--line);vertical-align:top;font-size:12.5px}
+  .kv td:first-child{width:104px;color:var(--muted);padding-right:4px}
   .kv td.m{font-family:var(--mono);font-size:12px}
-  .kv .chg{color:var(--copper);font-weight:600}
-  .decision{margin:12px 16px;padding:10px 12px;border-left:3px solid var(--navy);background:#f3f5f8;font-size:12.5px;border-radius:0 6px 6px 0}
-  .decision.warn{border-color:var(--copper);background:#fbf3ef}
-  .decision.bad{border-color:var(--brick);background:#f6ecea}
-  .timeline{max-height:250px;overflow:auto;border-top:1px solid var(--rule)}
-  .timeline ol{list-style:none;margin:0;padding:6px 0}
-  .timeline li{display:flex;gap:10px;align-items:center;padding:5px 16px;font-size:12.5px;cursor:pointer;color:#4a5866}
-  .timeline li:hover{background:#f7f6f2}
-  .timeline li.cur{background:#eef2f7;color:var(--ink);font-weight:500}
-  .timeline li .n{font-family:var(--mono);font-size:11px;width:22px;color:#9aa6b1}
+  .kv .chg{color:var(--adm);font-weight:600}
+  .decision{margin:14px 16px;padding:12px 14px;border-radius:16px;background:var(--primary-c);font-size:12.5px;border-left:0;position:relative;padding-left:18px}
+  .decision::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--primary)}
+  .decision.warn{background:color-mix(in srgb,var(--adm) 12%,transparent)}.decision.warn::before{background:var(--adm)}
+  .decision.bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}.decision.bad::before{background:var(--bad)}
+  .timeline{max-height:250px;overflow:auto;border-top:1px solid var(--line)}
+  .timeline ol{list-style:none;margin:0;padding:8px}
+  .timeline li{display:flex;gap:10px;align-items:center;padding:6px 14px;font-size:12.5px;cursor:pointer;color:var(--muted);border-radius:999px;transition:background .2s}
+  .timeline li:hover{background:var(--primary-c)}
+  .timeline li.cur{background:var(--primary-c);color:var(--text);font-weight:500}
+  .timeline li .n{font-family:var(--mono);font-size:11px;width:22px;color:var(--faint)}
   .timeline li .d{width:8px;height:8px;border-radius:50%;flex:none}
-  .empty{padding:28px 16px;color:#6b7884;font-size:13px}
+  .timeline li.cur .d{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 20%,transparent)}
+  .empty{padding:20px 22px 28px;color:var(--muted);font-size:13px}
   /* tabs */
-  .tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--rule)}
-  .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 14px;background:none;color:#5d6b78;font-weight:500}
-  .tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
-  .pane{display:none;padding:18px}
-  .pane.on{display:block}
+  .tabs{display:flex;gap:4px;padding:12px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs button{border:0;border-radius:12px 12px 0 0;height:46px;padding:0 18px;background:none;color:var(--muted);position:relative}
+  .tabs button::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary);transform:scaleX(0);transition:transform .3s var(--ease)}
+  .tabs button.on{color:var(--primary)}
+  .tabs button.on::after{transform:scaleX(1)}
+  .pane{display:none;padding:22px}
+  .pane.on{display:block;animation:fadeup .45s var(--ease-out)}
+  @keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
   .rt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .rt h3,.sec h3{margin:0 0 8px;font-size:13px;font-weight:600}
-  .rt h3 small{font-weight:400;color:#6b7884;font-family:var(--mono);font-size:11px;margin-left:6px}
-  pre.ios{margin:0;font-family:var(--mono);font-size:10.6px;line-height:1.55;background:#1B2733;color:#d9dee4;padding:12px 14px;border-radius:6px;overflow:auto;white-space:pre}
-  pre.ios .o{color:#9cc3e6}
-  pre.ios .c{color:#d9dee4}
-  pre.ios .l{color:#8b98a5}
-  pre.ios .x{color:#e8a487}
+  .rt h3,.sec h3{margin:0 0 10px;font-size:14px;font-weight:500}
+  .rt h3 small{font-weight:400;color:var(--muted);font-family:var(--mono);font-size:11px;margin-left:6px}
+  pre.ios{margin:0;font-family:var(--mono);font-size:10.6px;line-height:1.6;background:var(--term);color:var(--termtext);padding:14px 16px;border-radius:16px;overflow:auto;white-space:pre;border:1px solid var(--line)}
+  pre.ios .o{color:#8AB4F8}
+  pre.ios .c{color:var(--termtext)}
+  pre.ios .l{color:#7E8793}
+  pre.ios .x{color:#FDD663}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .note{font-size:12.5px;color:#5d6b78;margin:10px 0 0}
+  .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
   table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-  table.tbl th{text-align:left;font-weight:600;color:#4a5866;font-size:11.5px;letter-spacing:.02em;padding:8px 10px;border-bottom:1px solid var(--rule);background:#FBFAF8}
-  table.tbl td{padding:7px 10px;border-bottom:1px solid #eeece6;font-family:var(--mono);font-size:12px}
+  table.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;letter-spacing:.02em;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface2)}
+  table.tbl th:first-child{border-radius:12px 0 0 0}table.tbl th:last-child{border-radius:0 12px 0 0}
+  table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px}
+  table.tbl tr:hover td{background:var(--primary-c)}
   table.tbl td.t{font-family:var(--sans);font-size:12.5px}
-  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
   .sec{margin-bottom:22px}
-  .calc-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .calc-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
   .calc-row{display:flex;gap:8px;align-items:center}
   .calc-row input[type=text]{width:180px;font-family:var(--sans)}
   .calc-row input[type=number]{width:100px}
-  .err{color:var(--brick);font-size:12.5px;margin-top:8px}
-  .ok{color:var(--sage);font-size:12.5px;margin-top:8px}
+  .calc-row button{width:38px;padding:0;color:var(--muted)}
+  .err{color:var(--bad);font-size:12.5px;margin-top:8px}
+  .ok{color:var(--prod);font-size:12.5px;margin-top:8px}
   .calc-grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:22px}
-  @media (max-width:1300px){ .grid{grid-template-columns:1fr} .insp{position:static} .timeline{max-height:180px} .rt-grid{grid-template-columns:1fr} .calc-grid{grid-template-columns:1fr} }
   .scrollx{overflow-x:auto}
   table.tbl td{white-space:nowrap}
+  .primary-link{background:var(--primary);color:var(--on-primary);font-weight:500;box-shadow:0 6px 24px color-mix(in srgb,var(--primary) 40%,transparent);position:relative;overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
+  .primary-link:hover{transform:translateY(-1px);box-shadow:0 10px 32px color-mix(in srgb,var(--primary) 55%,transparent)}
+  .ghost-link{color:var(--text);border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:500;position:relative;overflow:hidden}
+  .ghost-link:hover{background:var(--primary-c)}
+  #sim,#sim-tabs{scroll-margin-top:72px}
+  footer{padding:28px 0 40px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+  .reveal.in{opacity:1;transform:none}
+  .hero-in>*{animation:rise 1s var(--ease-out) both}
+  .hero-in>*:nth-child(2){animation-delay:.08s}.hero-in>*:nth-child(3){animation-delay:.16s}.hero-in>*:nth-child(4){animation-delay:.24s}.hero-in>*:nth-child(5){animation-delay:.32s}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  @media (max-width:1300px){ .grid{grid-template-columns:1fr} .insp{position:relative;top:0} .timeline{max-height:180px} .rt-grid{grid-template-columns:1fr} .calc-grid{grid-template-columns:1fr} .kpis{justify-content:flex-start} }
+  @media (max-width:760px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .brand small,.navlink span{display:none} .two{grid-template-columns:1fr} .wrap{padding:0 16px} }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    html{scroll-behavior:auto} .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
-<header>
+<header class="appbar" id="appbar">
   <div class="wrap">
-    <div class="head">
-      <div>
-        <div class="eyebrow">CNS AAT 2 · Computer Networks 24AM5PCCNS</div>
-        <h1>XYZ company network: packet trace simulator</h1>
-        <p class="summary">Three departments on one 192.168.10.0/24 block, divided with VLSM and joined by a full mesh of serial WAN links running OSPF. Pick two PCs to trace a ping hop by hop, fail a WAN link to watch OSPF reroute, and inspect every routing table.</p>
-      </div>
-      <a class="back" href="../">Back to all simulations</a>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><b class="acc">4</b><span>IP addresses per WAN link (/30)</span></div>
-      <div class="kpi"><b>236 of 256</b><span>addresses used by VLSM</span></div>
-      <div class="kpi"><b>768</b><span>addresses FLSM would need</span></div>
-      <div class="kpi"><b>3 routers · 3 switches</b><span>Cisco 2911 and 2960</span></div>
-      <div class="kpi"><b>OSPF area 0</b><span>serial cost 64, GigabitEthernet cost 1</span></div>
-    </div>
+    <a class="brand" href="#top"><span class="logo"><i></i><i></i><i></i><i></i></span>XYZ network <small>CNS AAT 2</small></a>
+    <span class="spacer"></span>
+    <a class="navlink" href="https://cns-aat1.vercel.app" title="AAT 1: socket file transfer"><svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zM19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7z"/></svg><span>AAT 1</span></a>
+    <a class="navlink" href="https://github.com/MithunSidhaarth/cns-aat" title="Source on GitHub"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+    <button class="iconbtn" id="themeBtn" title="Switch light or dark theme" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24"><path id="themeIcon" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></button>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="grid">
+<section class="hero" id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap" style="width:100%">
+    <div class="hero-in">
+      <div class="eyebrow"><span class="pip"></span>CNS AAT 2 · Computer Networks 24AM5PCCNS</div>
+      <h1>One /24. Three departments.<br><span class="g">Zero dead ends.</span></h1>
+      <p class="lede">XYZ company's network, live in your browser. A single 192.168.10.0/24 block carved with VLSM, three routers in a full mesh of serial links, and OSPF finding the way around every failure. Trace a ping hop by hop and watch it reroute.</p>
+      <div class="cta">
+        <a class="btn-xl primary-link" href="#sim" id="launchBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Launch simulator</a>
+        <a class="btn-xl ghost-link" href="#sim-tabs"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z"/></svg>See the VLSM plan</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-count="4">4</b><span>IPs per WAN link, /30</span></div>
+        <div class="stat"><b data-count="236" data-suffix=" / 256">236 / 256</b><span>addresses used</span></div>
+        <div class="stat"><b data-count="3">3</b><span>routers in full mesh</span></div>
+        <div class="stat"><b data-count="0" data-prefix="Area ">Area 0</b><span>single OSPF area</span></div>
+      </div>
+    </div>
+  </div>
+  <a class="scrollcue" href="#sim" aria-label="Scroll to simulator"><i></i></a>
+</section>
+
+<main class="wrap" id="sim">
+  <div class="sec-head reveal">
+    <div>
+      <div class="kicker">Packet trace simulator</div>
+      <h2>Follow a ping across the XYZ network</h2>
+      <p>Pick two PCs, press Trace ping, and step through every hop. Fail a WAN link to watch OSPF reconverge and send traffic the long way round.</p>
+    </div>
+    <div class="kpis">
+      <span class="kpi"><i class="k" style="background:var(--dev)"></i><b>4</b> IPs per WAN link</span>
+      <span class="kpi"><i class="k" style="background:var(--prod)"></i><b>236 of 256</b> used by VLSM</span>
+      <span class="kpi"><i class="k" style="background:var(--bad)"></i><b>768</b> FLSM would need</span>
+      <span class="kpi"><i class="k" style="background:var(--adm)"></i><b>3 routers, 3 switches</b> Cisco 2911, 2960</span>
+      <span class="kpi"><i class="k" style="background:var(--primary)"></i><b>OSPF area 0</b> serial 64, Gi 1</span>
+    </div>
+  </div>
+  <div class="grid reveal">
     <section class="card">
       <div class="card-h">
         <h2>Topology</h2>
@@ -172,14 +307,15 @@
         <button class="wan" data-wan="WAN2"><span class="dot"></span>WAN 2</button>
         <button class="wan" data-wan="WAN3"><span class="dot"></span>WAN 3</button>
       </div>
-      <svg id="topo" viewBox="0 0 1000 640" role="img" aria-label="Network topology"></svg>
+      <div class="topo-wrap"><svg id="topo" viewBox="0 0 1000 640" role="img" aria-label="Network topology"></svg></div>
       <div class="legend">
         <span><i style="background:var(--dev)"></i>Development, VLAN 10</span>
         <span><i style="background:var(--prod)"></i>Production, VLAN 20</span>
         <span><i style="background:var(--adm)"></i>Administrative, VLAN 30</span>
-        <span><i style="background:var(--ink)"></i>Serial WAN link, /30</span>
-        <span><i style="background:var(--copper);border-radius:50%"></i>Echo request</span>
-        <span><i style="background:var(--sage);border-radius:50%"></i>Echo reply</span>
+        <span><i style="background:var(--wan)"></i>Serial WAN link, /30</span>
+        <span><i style="background:var(--req);border-radius:50%"></i>Echo request</span>
+        <span><i style="background:var(--rep);border-radius:50%"></i>Echo reply</span>
+        <span><i style="background:var(--wandown)"></i>Failed link</span>
       </div>
     </section>
 
@@ -190,7 +326,7 @@
     </aside>
   </div>
 
-  <section class="card" style="margin-top:20px">
+  <section class="card reveal" id="sim-tabs" style="margin-top:20px">
     <div class="tabs" role="tablist">
       <button class="on" data-tab="rt">Routing tables</button>
       <button data-tab="ping">Ping and tracert</button>
@@ -203,8 +339,8 @@
     </div>
     <div class="pane" id="pane-ping">
       <div class="two">
-        <div><h3 style="margin:0 0 8px;font-size:13px">Command prompt on <span id="pingFrom">source PC</span></h3><pre class="ios" id="pingOut">Trace a pair of PCs to see the ping output here.</pre></div>
-        <div><h3 style="margin:0 0 8px;font-size:13px">Route taken</h3><pre class="ios" id="tracertOut">Trace a pair of PCs to see the tracert output here.</pre></div>
+        <div><h3 style="margin:0 0 10px;font-size:14px;font-weight:500">Command prompt on <span id="pingFrom">source PC</span></h3><pre class="ios" id="pingOut">Trace a pair of PCs to see the ping output here.</pre></div>
+        <div><h3 style="margin:0 0 10px;font-size:14px;font-weight:500">Route taken</h3><pre class="ios" id="tracertOut">Trace a pair of PCs to see the tracert output here.</pre></div>
       </div>
       <p class="note">The receiver sees TTL 128 minus one per router crossed. Two routers on the direct path give TTL 126; a reroute through Production adds a third router and gives TTL 125.</p>
     </div>
@@ -221,19 +357,20 @@
             <p class="note">Enter the addresses each subnet needs, including the gateway and any switch management address. Each subnet gets the smallest block where 2<sup>h</sup> minus 2 is at least that number.</p>
           </div>
         </div>
-        <div><h3 style="margin:0 0 8px;font-size:13px">Allocation</h3><div id="calcOut"></div></div>
+        <div><h3 style="margin:0 0 10px;font-size:14px;font-weight:500">Allocation</h3><div id="calcOut"></div></div>
       </div>
     </div>
   </section>
 </main>
+<footer><div class="wrap"><span>CNS AAT 2 · XYZ company network · Computer Networks 24AM5PCCNS</span><span><a href="https://cns-aat1.vercel.app">AAT 1 simulator</a> · <a href="https://github.com/MithunSidhaarth/cns-aat">Source on GitHub</a></span></div></footer>
 
 <script>
 "use strict";
 /* ============================================================ data model */
 const DEPT = {
-  dev:  { name:"Development",    color:"#1F3A5F", router:"R-DEV",  sw:"SW-DEV",  vlan:10, vlanName:"DEV",   net:"192.168.10.0",   prefix:25, gw:"192.168.10.1",   mgmt:"192.168.10.2",   needed:78, pcs:76 },
-  prod: { name:"Production",     color:"#4F6D8A", router:"R-PROD", sw:"SW-PROD", vlan:20, vlanName:"PROD",  net:"192.168.10.128", prefix:26, gw:"192.168.10.129", mgmt:"192.168.10.130", needed:56, pcs:54 },
-  adm:  { name:"Administrative", color:"#B5562F", router:"R-ADM",  sw:"SW-ADM",  vlan:30, vlanName:"ADMIN", net:"192.168.10.192", prefix:27, gw:"192.168.10.193", mgmt:"192.168.10.194", needed:20, pcs:18 }
+  dev:  { name:"Development",    color:"var(--dev)", router:"R-DEV",  sw:"SW-DEV",  vlan:10, vlanName:"DEV",   net:"192.168.10.0",   prefix:25, gw:"192.168.10.1",   mgmt:"192.168.10.2",   needed:78, pcs:76 },
+  prod: { name:"Production",     color:"var(--prod)", router:"R-PROD", sw:"SW-PROD", vlan:20, vlanName:"PROD",  net:"192.168.10.128", prefix:26, gw:"192.168.10.129", mgmt:"192.168.10.130", needed:56, pcs:54 },
+  adm:  { name:"Administrative", color:"var(--adm)", router:"R-ADM",  sw:"SW-ADM",  vlan:30, vlanName:"ADMIN", net:"192.168.10.192", prefix:27, gw:"192.168.10.193", mgmt:"192.168.10.194", needed:20, pcs:18 }
 };
 const ROUTERS = {
   "R-DEV":  { x:200, y:110, rid:"1.1.1.1", dept:"dev",  lanIf:"GigabitEthernet0/0", lanIp:"192.168.10.1",   mac:"0060.47A1.1001" },
@@ -427,7 +564,7 @@ function drawTopology(){
   topo.innerHTML = "";
   const defs = el("defs");
   const pat = el("pattern",{id:"hatch",width:6,height:6,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);
-  el("line",{x1:0,y1:0,x2:0,y2:6,stroke:"#D9D6CE","stroke-width":3},pat);
+  el("line",{x1:0,y1:0,x2:0,y2:6,stroke:"var(--line)","stroke-width":3},pat);
   // department bands
   for (const [k,d] of Object.entries(DEPT)){
     const sw = SWITCHES[d.sw];
@@ -441,13 +578,13 @@ function drawTopology(){
   for (const L of LINKS){
     const A = ROUTERS[L.a], B = ROUTERS[L.b];
     const g = el("g",{},linkLayer);
-    const line = el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:"#1B2733","stroke-width":2},g);
+    const line = el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:"var(--wan)","stroke-width":2.5,class:"wanline","stroke-linecap":"round"},g);
     // serial zig marker at midpoint
     const mx=(A.x+B.x)/2, my=(A.y+B.y)/2, ang=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;
-    const zig = el("path",{d:"M -9 -6 L 3 2 L -3 -2 L 9 6",fill:"none",stroke:"#1B2733","stroke-width":2,transform:`translate(${mx},${my}) rotate(${ang})`},g);
+    const zig = el("path",{d:"M -9 -6 L 3 2 L -3 -2 L 9 6",fill:"none",stroke:"var(--wan)","stroke-width":2,transform:`translate(${mx},${my}) rotate(${ang})`},g);
     const x = el("g",{transform:`translate(${mx},${my})`,visibility:"hidden"},g);
-    el("circle",{r:11,fill:"#fff",stroke:"#9B2C2C","stroke-width":1.5},x);
-    el("path",{d:"M -4 -4 L 4 4 M 4 -4 L -4 4",stroke:"#9B2C2C","stroke-width":2},x);
+    el("circle",{r:12,fill:"var(--node)",stroke:"var(--bad)","stroke-width":2},x);
+    el("path",{d:"M -4 -4 L 4 4 M 4 -4 L -4 4",stroke:"var(--bad)","stroke-width":2.2,"stroke-linecap":"round"},x);
     const lbl = LINK_LABELS[L.id];
     const texts = [];
     for (const [tx,ty,an,t] of lbl.ends) texts.push(el("text",{x:tx,y:ty,"text-anchor":an,class:"lbl"},g,t));
@@ -457,7 +594,7 @@ function drawTopology(){
   // LAN links
   for (const [k,R] of Object.entries(ROUTERS)){
     const sw = SWITCHES[DEPT[R.dept].sw];
-    el("line",{x1:R.x,y1:R.y,x2:sw.x,y2:sw.y,stroke:DEPT[R.dept].color,"stroke-width":2},linkLayer);
+    el("line",{x1:R.x,y1:R.y,x2:sw.x,y2:sw.y,stroke:DEPT[R.dept].color,"stroke-width":2.5,class:"lanline",style:`color:${DEPT[R.dept].color}`},linkLayer);
   }
   el("text",{x:192,y:172,"text-anchor":"end",class:"lbl"},linkLayer,"Gi0/0 .1");
   el("text",{x:192,y:418,"text-anchor":"end",class:"lbl-s"},linkLayer,"Gi0/1");
@@ -474,8 +611,8 @@ function drawTopology(){
   for (const [k,R] of Object.entries(ROUTERS)){
     const d = DEPT[R.dept];
     const g = el("g",{transform:`translate(${R.x},${R.y})`});
-    el("rect",{x:-86,y:-32,width:172,height:64,rx:8,fill:"#fff",stroke:d.color,"stroke-width":2},g);
-    el("rect",{x:-86,y:-32,width:6,height:64,rx:2,fill:d.color},g);
+    el("rect",{x:-86,y:-32,width:172,height:64,rx:14,fill:"var(--node)",stroke:d.color,"stroke-width":2,style:`filter:drop-shadow(0 0 10px color-mix(in srgb,${d.color} 35%,transparent))`},g);
+    el("rect",{x:-78,y:-18,width:4,height:36,rx:2,fill:d.color},g);
     el("text",{x:-66,y:-8,class:"nm"},g,k);
     el("text",{x:72,y:-8,"text-anchor":"end",class:"lbl-s"},g,"2911");
     el("text",{x:-66,y:10,class:"lbl"},g,`RID ${R.rid}`);
@@ -486,7 +623,7 @@ function drawTopology(){
   for (const [k,S] of Object.entries(SWITCHES)){
     const d = DEPT[S.dept];
     const g = el("g",{transform:`translate(${S.x},${S.y})`});
-    el("rect",{x:-66,y:-18,width:132,height:36,rx:6,fill:"#fff",stroke:d.color,"stroke-width":1.5},g);
+    el("rect",{x:-66,y:-18,width:132,height:36,rx:10,fill:"var(--node)",stroke:d.color,"stroke-width":1.5},g);
     for (let i=0;i<6;i++) el("rect",{x:-56+i*8,y:6,width:5,height:5,fill:d.color,"fill-opacity":0.5},g);
     el("text",{x:-56,y:0,class:"nm",style:"font-size:12px"},g,k);
     el("text",{x:58,y:0,"text-anchor":"end",class:"lbl-s"},g,`.${d.mgmt.split(".")[3]}`);
@@ -496,13 +633,13 @@ function drawTopology(){
   for (const p of PCS){
     const d = DEPT[p.dept];
     const g = el("g",{transform:`translate(${p.x},${p.y})`,class:"pc","data-pc":p.id});
-    el("rect",{class:"scr",x:-22,y:-17,width:44,height:28,rx:3,fill:"#fff",stroke:d.color,"stroke-width":1.5},g);
+    el("rect",{class:"scr",x:-22,y:-17,width:44,height:28,rx:5,fill:"var(--node)",stroke:d.color,"stroke-width":1.5},g);
     el("rect",{x:-17,y:-12,width:34,height:18,rx:1,fill:d.color,"fill-opacity":0.12},g);
     el("rect",{x:-8,y:12,width:16,height:4,fill:d.color},g);
     el("text",{x:0,y:33,"text-anchor":"middle",class:"nm",style:"font-size:11.5px"},g,p.id);
     el("text",{x:0,y:47,"text-anchor":"middle",class:"lbl-s"},g,`.${p.ip.split(".")[3]}`);
-    const ring = el("rect",{x:-27,y:-22,width:54,height:38,rx:5,fill:"none",stroke:"#B5562F","stroke-width":2,visibility:"hidden"},g);
-    const tag = el("text",{x:0,y:-28,"text-anchor":"middle",class:"lbl",style:"fill:#B5562F;font-weight:600",visibility:"hidden"},g,"");
+    const ring = el("rect",{x:-27,y:-22,width:54,height:38,rx:8,fill:"none",stroke:"var(--req)","stroke-width":2,visibility:"hidden"},g);
+    const tag = el("text",{x:0,y:-28,"text-anchor":"middle",class:"lbl",style:"fill:var(--req);font-weight:600",visibility:"hidden"},g,"");
     pcEls[p.id] = { g, ring, tag };
     g.addEventListener("click",()=>pickPc(p.id));
   }
@@ -512,8 +649,8 @@ function drawTopology(){
 function refreshLinks(){
   for (const L of LINKS){
     const e = linkEls[L.id];
-    e.line.setAttribute("stroke", L.up ? "#1B2733" : "#8FA3B8");
-    e.line.setAttribute("stroke-dasharray", L.up ? "" : "6 6");
+    e.line.setAttribute("stroke", L.up ? "var(--wan)" : "var(--wandown)");
+    e.line.classList.toggle("down", !L.up);
     e.zig.setAttribute("visibility", L.up ? "visible" : "hidden");
     e.x.setAttribute("visibility", L.up ? "hidden" : "visible");
     for (const t of e.texts) t.setAttribute("opacity", L.up ? 1 : 0.45);
@@ -528,10 +665,10 @@ function markPcs(){
   for (const [id,e] of Object.entries(pcEls)){
     const isS = id===state.src, isD = id===state.dst;
     e.ring.setAttribute("visibility", isS||isD ? "visible":"hidden");
-    e.ring.setAttribute("stroke", isS ? "#B5562F" : "#2E6B4F");
+    e.ring.setAttribute("stroke", isS ? "var(--req)" : "var(--rep)");
     e.tag.setAttribute("visibility", isS||isD ? "visible":"hidden");
     e.tag.textContent = isS ? "source" : isD ? "destination" : "";
-    e.tag.setAttribute("style", `fill:${isS?"#B5562F":"#2E6B4F"};font-weight:600`);
+    e.tag.setAttribute("style", `fill:${isS?"var(--req)":"var(--rep)"};font-weight:600`);
   }
 }
 
@@ -603,30 +740,41 @@ function go(i, animate, done){
   const prev = state.i; state.i = i;
   renderStep(); highlightTimeline();
   const from = NODE_POS[T.steps[prev].node], to = NODE_POS[T.steps[i].node];
-  const color = T.steps[i].dir==="req" ? "#B5562F" : "#2E6B4F";
+  const color = T.steps[i].dir==="req" ? "var(--req)" : "var(--rep)";
   if (animate && i===prev+1) animatePacket(from, to, color, done);
   else { placePacket(to, color); done && done(); }
 }
 let pkt = null;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function ensurePkt(){
-  if (pkt) return pkt;
-  const g = el("g",{},pktLayer);
-  el("rect",{x:-11,y:-8,width:22,height:16,rx:3,fill:"#B5562F",stroke:"#fff","stroke-width":1.5},g);
-  el("path",{d:"M -11 -8 L 0 1 L 11 -8",fill:"none",stroke:"#fff","stroke-width":1.4},g);
-  pkt = g; return g;
+  if (pkt && pkt.isConnected) return pkt;
+  const g = el("g",{class:"pkt"},pktLayer);
+  const body = el("rect",{x:-12,y:-9,width:24,height:18,rx:5,fill:"var(--req)",stroke:"var(--node)","stroke-width":1.5},g);
+  el("path",{d:"M -12 -8 L 0 1.5 L 12 -8",fill:"none",stroke:"var(--node)","stroke-width":1.5,"stroke-linejoin":"round"},g);
+  pkt = g; pkt.body = body; return g;
+}
+function paintPkt(g, color){ g.body.setAttribute("fill", color); g.style.setProperty("--pc", color); }
+function pulseAt(p, color){
+  if (REDUCED) return;
+  const c = el("circle",{cx:p.x,cy:p.y,r:12,fill:"none",stroke:color,"stroke-width":2,class:"pulse"});
+  pktLayer.insertBefore(c, pktLayer.firstChild);
+  setTimeout(()=>c.remove(), 850);
 }
 function placePacket(p, color){
-  const g = ensurePkt(); g.firstChild.setAttribute("fill", color);
+  const g = ensurePkt(); paintPkt(g, color);
   g.setAttribute("transform", `translate(${p.x},${p.y-0})`);
 }
 function animatePacket(a, b, color, done){
-  const g = ensurePkt(); g.firstChild.setAttribute("fill", color);
+  const g = ensurePkt(); paintPkt(g, color);
   cancelAnimationFrame(state.anim);
-  const dur = 650/state.speed, t0 = performance.now();
+  const dur = 650/state.speed, t0 = performance.now(); let lastTrail = 0;
   const stepf = now => {
     const k = Math.min(1,(now-t0)/dur), e = k<.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
-    g.setAttribute("transform", `translate(${a.x+(b.x-a.x)*e},${a.y+(b.y-a.y)*e})`);
-    if (k<1) state.anim = requestAnimationFrame(stepf); else done && done();
+    const x = a.x+(b.x-a.x)*e, y = a.y+(b.y-a.y)*e;
+    g.setAttribute("transform", `translate(${x},${y})`);
+    if (!REDUCED && now-lastTrail > 16 && k<1){ lastTrail = now;
+      const t = el("circle",{cx:x,cy:y,r:5,fill:color,class:"trail"}); pktLayer.insertBefore(t, g); setTimeout(()=>t.remove(), 600); }
+    if (k<1) state.anim = requestAnimationFrame(stepf); else { pulseAt(b, color); done && done(); }
   };
   state.anim = requestAnimationFrame(stepf);
 }
@@ -635,7 +783,7 @@ function drawPathHighlight(){
   const T = state.trace; if (!T) return;
   const pts = T.req.steps.map(s=>NODE_POS[s.node]);
   const d = pts.map((p,i)=>`${i?"L":"M"} ${p.x} ${p.y}`).join(" ");
-  el("path",{d,fill:"none",stroke:"#B5562F","stroke-width":9,"stroke-opacity":0.16,"stroke-linejoin":"round","stroke-linecap":"round"},pathLayer);
+  el("path",{d,fill:"none",stroke:"var(--req)","stroke-width":12,"stroke-opacity":0.18,"stroke-linejoin":"round","stroke-linecap":"round",class:"hl",style:"filter:blur(2px)"},pathLayer);
 }
 
 /* ============================================================ inspector */
@@ -654,7 +802,7 @@ function renderStep(){
     <div class="step-head">
       <div class="step-count">HOP ${state.i+1} OF ${T.steps.length}</div>
       <div class="step-dev">${esc(s.node)}${dirB}</div>
-      <div style="font-size:12.5px;color:#4a5866;margin-top:2px">${esc(s.title)}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${esc(s.title)}</div>
       <div class="layers">${[1,2,3].map(l=>`<span class="${s.layers.includes(l)?"on":""}">Layer ${l}</span>`).join("")}</div>
     </div>
     <table class="kv">
@@ -672,8 +820,8 @@ function renderTimeline(){
   const T = state.trace;
   document.getElementById("timeline").innerHTML = `<ol>${T.steps.map((s,i)=>`
     <li data-i="${i}"><span class="n">${String(i+1).padStart(2,"0")}</span>
-    <span class="d" style="background:${s.bad?"#9B2C2C":s.dir==="req"?"#B5562F":"#2E6B4F"}"></span>
-    <span>${esc(s.node)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:#9aa6b1">TTL ${s.ttl}</span></li>`).join("")}</ol>`;
+    <span class="d" style="background:${s.bad?"var(--bad)":s.dir==="req"?"var(--req)":"var(--rep)"}"></span>
+    <span>${esc(s.node)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)">TTL ${s.ttl}</span></li>`).join("")}</ol>`;
   document.querySelectorAll("#timeline li").forEach(li=> li.onclick = ()=>{ stop(); go(+li.dataset.i,false); });
 }
 function highlightTimeline(){
@@ -731,32 +879,32 @@ function renderRoutingTables(){
 function renderVlsm(){
   const pane = document.getElementById("pane-vlsm");
   const segs = [
-    { n:"Development /25", v:128, c:"#1F3A5F", from:0 },
-    { n:"Production /26", v:64, c:"#4F6D8A", from:128 },
-    { n:"Admin /27", v:32, c:"#B5562F", from:192 },
-    { n:"WAN 1", v:4, c:"#1B2733", from:224 }, { n:"WAN 2", v:4, c:"#3a4754", from:228 }, { n:"WAN 3", v:4, c:"#1B2733", from:232 },
+    { n:"Development /25", v:128, c:"var(--dev)", from:0 },
+    { n:"Production /26", v:64, c:"var(--prod)", from:128 },
+    { n:"Admin /27", v:32, c:"var(--adm)", from:192 },
+    { n:"WAN 1", v:4, c:"var(--wan)", from:224 }, { n:"WAN 2", v:4, c:"var(--faint)", from:228 }, { n:"WAN 3", v:4, c:"var(--wan)", from:232 },
     { n:"Spare", v:20, c:"url(#hatch2)", from:236 }
   ];
   const W = 960, X0 = 20, sc = W/256;
   let bar = `<svg viewBox="0 0 1000 120" style="width:100%;height:auto;display:block">
-    <defs><pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#D9D6CE" stroke-width="3"/></pattern></defs>`;
+    <defs><pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface2)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width="3"/></pattern></defs>`;
   for (const s of segs){
     const x = X0 + s.from*sc, w = s.v*sc;
-    bar += `<rect x="${x}" y="34" width="${w}" height="40" fill="${s.c}" stroke="#fff" stroke-width="1"/>`;
-    if (s.v>=32) bar += `<text x="${x+10}" y="52" fill="#fff" font-family="IBM Plex Sans" font-size="13" font-weight="600">${s.n}</text><text x="${x+10}" y="67" fill="#fff" fill-opacity=".85" font-family="IBM Plex Mono" font-size="11">${s.v} addresses</text>`;
+    bar += `<rect x="${x}" y="34" width="${w}" height="40" fill="${s.c}" stroke="var(--surface)" stroke-width="2" rx="4"/>`;
+    if (s.v>=32) bar += `<text x="${x+10}" y="52" fill="${s.c==='var(--adm)'?'#202124':'#fff'}" font-family="Google Sans Flex, Roboto, sans-serif" font-size="13" font-weight="600">${s.n}</text><text x="${x+10}" y="67" fill="${s.c==='var(--adm)'?'#202124':'#fff'}" fill-opacity=".85" font-family="Roboto Mono, monospace" font-size="11">${s.v} addresses</text>`;
   }
-  bar += `<text x="${X0+236*sc+6}" y="58" font-family="IBM Plex Mono" font-size="11" fill="#6b7884">spare 20</text>`;
-  bar += `<path d="M ${X0+224*sc} 30 L ${X0+224*sc} 20 L ${X0+236*sc} 20 L ${X0+236*sc} 30" fill="none" stroke="#1B2733"/><text x="${X0+230*sc}" y="14" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#1B2733">3 WAN links × 4 = 12</text>`;
-  for (const t of [0,128,192,224,236,255]) bar += `<text x="${X0+(t===255?256:t)*sc}" y="92" text-anchor="${t===0?"start":t===255?"end":"middle"}" font-family="IBM Plex Mono" font-size="11" fill="#6b7884">.${t}</text>`;
+  bar += `<text x="${X0+236*sc+6}" y="58" font-family="Roboto Mono, monospace" font-size="11" fill="var(--muted)">spare 20</text>`;
+  bar += `<path d="M ${X0+224*sc} 30 L ${X0+224*sc} 20 L ${X0+236*sc} 20 L ${X0+236*sc} 30" fill="none" stroke="var(--wan)"/><text x="${X0+230*sc}" y="14" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11" fill="var(--text)">3 WAN links × 4 = 12</text>`;
+  for (const t of [0,128,192,224,236,255]) bar += `<text x="${X0+(t===255?256:t)*sc}" y="92" text-anchor="${t===0?"start":t===255?"end":"middle"}" font-family="Roboto Mono, monospace" font-size="11" fill="var(--muted)">.${t}</text>`;
   bar += `</svg>`;
 
   const rows = [
-    ["Development","#1F3A5F","192.168.10.0","/25","255.255.255.128",".1 to .126",".127",".1",78,126],
-    ["Production","#4F6D8A","192.168.10.128","/26","255.255.255.192",".129 to .190",".191",".129",56,62],
-    ["Administrative","#B5562F","192.168.10.192","/27","255.255.255.224",".193 to .222",".223",".193",20,30],
-    ["WAN 1 (R-DEV, R-PROD)","#1B2733","192.168.10.224","/30","255.255.255.252",".225 to .226",".227","router ends",2,2],
-    ["WAN 2 (R-PROD, R-ADM)","#1B2733","192.168.10.228","/30","255.255.255.252",".229 to .230",".231","router ends",2,2],
-    ["WAN 3 (R-DEV, R-ADM)","#1B2733","192.168.10.232","/30","255.255.255.252",".233 to .234",".235","router ends",2,2]
+    ["Development","var(--dev)","192.168.10.0","/25","255.255.255.128",".1 to .126",".127",".1",78,126],
+    ["Production","var(--prod)","192.168.10.128","/26","255.255.255.192",".129 to .190",".191",".129",56,62],
+    ["Administrative","var(--adm)","192.168.10.192","/27","255.255.255.224",".193 to .222",".223",".193",20,30],
+    ["WAN 1 (R-DEV, R-PROD)","var(--wan)","192.168.10.224","/30","255.255.255.252",".225 to .226",".227","router ends",2,2],
+    ["WAN 2 (R-PROD, R-ADM)","var(--wan)","192.168.10.228","/30","255.255.255.252",".229 to .230",".231","router ends",2,2],
+    ["WAN 3 (R-DEV, R-ADM)","var(--wan)","192.168.10.232","/30","255.255.255.252",".233 to .234",".235","router ends",2,2]
   ];
   const table = `<table class="tbl"><tr><th>Subnet</th><th>Network</th><th>Prefix</th><th>Mask</th><th>Usable range</th><th>Broadcast</th><th>Gateway</th><th>Needed</th><th>Usable</th></tr>
     ${rows.map(r=>`<tr><td class="t"><span class="sw" style="background:${r[1]}"></span>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td></tr>`).join("")}</table>`;
@@ -765,26 +913,26 @@ function renderVlsm(){
   const gb = [["Development",78,126],["Production",56,62],["Administrative",20,30],["Each WAN link",2,2]];
   const H = 220, max = 130, bw = 34, gap = 120;
   let chart = `<svg viewBox="0 0 520 270" style="width:100%;max-width:560px;height:auto;display:block">`;
-  for (const t of [0,32,64,96,128]){ const y = 20+H-(t/max)*H; chart += `<line x1="48" x2="510" y1="${y}" y2="${y}" stroke="#eeece6"/><text x="40" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono" font-size="10.5" fill="#8a96a1">${t}</text>`; }
+  for (const t of [0,32,64,96,128]){ const y = 20+H-(t/max)*H; chart += `<line x1="48" x2="510" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="40" y="${y+4}" text-anchor="end" font-family="Roboto Mono, monospace" font-size="10.5" fill="var(--faint)">${t}</text>`; }
   gb.forEach((g,i)=>{
     const x = 74 + i*gap;
     const h1 = g[1]/max*H, h2 = g[2]/max*H;
-    chart += `<rect x="${x}" y="${20+H-h1}" width="${bw}" height="${h1}" fill="#4F6D8A"/><text x="${x+bw/2}" y="${20+H-h1-5}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#1B2733">${g[1]}</text>`;
-    chart += `<rect x="${x+bw+4}" y="${20+H-h2}" width="${bw}" height="${h2}" fill="#1F3A5F"/><text x="${x+bw*1.5+4}" y="${20+H-h2-5}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#1B2733">${g[2]}</text>`;
-    chart += `<text x="${x+bw+2}" y="${20+H+18}" text-anchor="middle" font-family="IBM Plex Sans" font-size="11.5" fill="#4a5866">${g[0]}</text>`;
+    chart += `<rect x="${x}" y="${20+H-h1}" width="${bw}" height="${h1}" fill="var(--adm)"/><text x="${x+bw/2}" y="${20+H-h1-5}" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11" fill="var(--text)">${g[1]}</text>`;
+    chart += `<rect x="${x+bw+4}" y="${20+H-h2}" width="${bw}" height="${h2}" fill="var(--dev)"/><text x="${x+bw*1.5+4}" y="${20+H-h2-5}" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11" fill="var(--text)">${g[2]}</text>`;
+    chart += `<text x="${x+bw+2}" y="${20+H+18}" text-anchor="middle" font-family="Google Sans Flex, Roboto, sans-serif" font-size="11.5" fill="var(--muted)">${g[0]}</text>`;
   });
-  chart += `<line x1="48" x2="510" y1="${20+H}" y2="${20+H}" stroke="#8FA3B8"/>`;
-  chart += `<rect x="300" y="2" width="10" height="10" fill="#4F6D8A"/><text x="315" y="11" font-family="IBM Plex Sans" font-size="11.5" fill="#4a5866">Addresses needed</text><rect x="420" y="2" width="10" height="10" fill="#1F3A5F"/><text x="435" y="11" font-family="IBM Plex Sans" font-size="11.5" fill="#4a5866">Usable in subnet</text></svg>`;
+  chart += `<line x1="48" x2="510" y1="${20+H}" y2="${20+H}" stroke="var(--line2)"/>`;
+  chart += `<rect x="250" y="2" width="10" height="10" fill="var(--adm)"/><text x="265" y="11" font-family="Google Sans Flex, Roboto, sans-serif" font-size="11.5" fill="var(--muted)">Addresses needed</text><rect x="390" y="2" width="10" height="10" fill="var(--dev)"/><text x="405" y="11" font-family="Google Sans Flex, Roboto, sans-serif" font-size="11.5" fill="var(--muted)">Usable in subnet</text></svg>`;
 
   // FLSM vs VLSM
   const fs = 760/800;
   let cmp = `<svg viewBox="0 0 520 170" style="width:100%;max-width:560px;height:auto;display:block">
-    <text x="0" y="42" font-family="IBM Plex Sans" font-size="12" fill="#4a5866">FLSM, six /25 blocks</text>
-    <rect x="0" y="50" width="${768*fs*0.62}" height="30" fill="#8FA3B8"/><text x="${768*fs*0.62+8}" y="70" font-family="IBM Plex Mono" font-size="12" fill="#1B2733">768</text>
-    <text x="0" y="112" font-family="IBM Plex Sans" font-size="12" fill="#4a5866">VLSM, sized to need</text>
-    <rect x="0" y="120" width="${236*fs*0.62}" height="30" fill="#1F3A5F"/><text x="${256*fs*0.62+8}" y="140" font-family="IBM Plex Mono" font-size="12" fill="#1B2733">236</text>
-    <line x1="${256*fs*0.62}" x2="${256*fs*0.62}" y1="20" y2="158" stroke="#B5562F" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="${256*fs*0.62+6}" y="22" font-family="IBM Plex Mono" font-size="11" fill="#B5562F">one /24 holds 256</text></svg>`;
+    <text x="0" y="42" font-family="Google Sans Flex, Roboto, sans-serif" font-size="12" fill="var(--muted)">FLSM, six /25 blocks</text>
+    <rect x="0" y="50" width="${768*fs*0.62}" height="30" fill="var(--wan)"/><text x="${768*fs*0.62+8}" y="70" font-family="Roboto Mono, monospace" font-size="12" fill="var(--text)">768</text>
+    <text x="0" y="112" font-family="Google Sans Flex, Roboto, sans-serif" font-size="12" fill="var(--muted)">VLSM, sized to need</text>
+    <rect x="0" y="120" width="${236*fs*0.62}" height="30" fill="var(--dev)"/><text x="${256*fs*0.62+8}" y="140" font-family="Roboto Mono, monospace" font-size="12" fill="var(--text)">236</text>
+    <line x1="${256*fs*0.62}" x2="${256*fs*0.62}" y1="20" y2="158" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="${256*fs*0.62+6}" y="22" font-family="Roboto Mono, monospace" font-size="11" fill="var(--bad)">one /24 holds 256</text></svg>`;
 
   pane.innerHTML = `
     <div class="sec"><h3>How the 192.168.10.0/24 block is divided</h3>${bar}
@@ -854,6 +1002,136 @@ if (location.hash==="#selftest"){
   document.body.appendChild(pre);
   runTrace(); stop(); go(3,false);
 }
+</script>
+<script>
+"use strict";
+/* ============================================================ look and feel: theme, hero, reveal, ripple */
+(function(){
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const icons = { dark:"M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z",
+    light:"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z" };
+  let theme = "dark";
+  try { theme = localStorage.getItem("aat2-theme") || "dark"; } catch(e){}
+  const applyTheme = t => { theme = t; if (t==="light") root.setAttribute("data-theme","light"); else root.removeAttribute("data-theme");
+    const ic = document.getElementById("themeIcon"); if (ic) ic.setAttribute("d", t==="light" ? icons.dark : icons.light); readColors(); };
+  document.getElementById("themeBtn").addEventListener("click", ()=>{ applyTheme(theme==="light"?"dark":"light"); try{ localStorage.setItem("aat2-theme",theme);}catch(e){} });
+
+  /* app bar turns solid after the hero */
+  const bar = document.getElementById("appbar");
+  const onScroll = ()=> bar.classList.toggle("solid", scrollY > 40);
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+  /* ripple on every button and pill link */
+  document.addEventListener("pointerdown", ev=>{
+    const b = ev.target.closest("button, .btn-xl, .navlink"); if (!b || reduce) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width,r.height)*2.2;
+    const s = document.createElement("span"); s.className = "ripple";
+    s.style.cssText = `width:${size}px;height:${size}px;left:${ev.clientX-r.left-size/2}px;top:${ev.clientY-r.top-size/2}px`;
+    b.insertBefore(s, b.firstChild); setTimeout(()=>s.remove(), 650);
+  });
+
+  /* scroll reveal */
+  const revs = document.querySelectorAll(".reveal");
+  if (reduce || !("IntersectionObserver" in window)) revs.forEach(e=>e.classList.add("in"));
+  else { const io = new IntersectionObserver(es=>es.forEach(e=>{ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.08, rootMargin:"0px 0px -40px 0px"});
+    revs.forEach(e=>io.observe(e)); }
+
+  /* count up */
+  document.querySelectorAll("[data-count]").forEach((b,i)=>{
+    const to = +b.dataset.count, pre = b.dataset.prefix||"", suf = b.dataset.suffix||"";
+    if (reduce || to===0){ b.textContent = pre+to+suf; return; }
+    const t0 = performance.now()+250+i*120, dur = 1400;
+    const f = now => { const k = Math.max(0,Math.min(1,(now-t0)/dur)), e = 1-Math.pow(1-k,4);
+      b.textContent = pre+Math.round(to*e)+suf; if (k<1) requestAnimationFrame(f); };
+    b.textContent = pre+"0"+suf; requestAnimationFrame(f);
+  });
+
+  /* hero canvas: three routers, their departments, packets streaking along glowing links */
+  const cv = document.getElementById("heroCanvas"), cx = cv.getContext("2d");
+  let W=0, H=0, DPR=1, C={}, mx=0, my=0, tmx=0, tmy=0;
+  function readColors(){ const cs = getComputedStyle(root);
+    for (const k of ["dev","prod","adm","bad","text","muted","bg","primary"]) C[k] = cs.getPropertyValue("--"+k).trim();
+    C.light = theme==="light"; }
+  readColors(); applyTheme(theme);
+  const R = [ {k:"dev",l:"R-DEV",fx:.58,fy:.30}, {k:"prod",l:"R-PROD",fx:.90,fy:.34}, {k:"adm",l:"R-ADM",fx:.75,fy:.74} ];
+  let hosts = [], stars = [], pkts = [];
+  function layout(){
+    DPR = Math.min(2, devicePixelRatio||1); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W*DPR; cv.height = H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+    const narrow = W < 900;
+    R.forEach((r,i)=>{ r.x = narrow ? W*[.25,.78,.55][i] : W*r.fx; r.y = narrow ? H*[.16,.2,.36][i] : H*r.fy; });
+    let seed = 7; const rnd = ()=> (seed = (seed*16807)%2147483647)/2147483647;
+    hosts = []; R.forEach((r,ri)=>{ const n = [16,12,8][ri];
+      for (let i=0;i<n;i++){ const a = rnd()*Math.PI*2, d = 60+rnd()*110*(narrow?.6:1); hosts.push({r:ri, x:r.x+Math.cos(a)*d, y:r.y+Math.sin(a)*d, z:.5+rnd()*.8, ph:rnd()*6}); } });
+    stars = []; for (let i=0;i<90;i++) stars.push({x:rnd()*W, y:rnd()*H, z:.2+rnd()*.6, ph:rnd()*6});
+  }
+  const links = [[0,1],[1,2],[0,2]];
+  function spawn(){
+    if (Math.random()<.6){ const L = links[Math.floor(Math.random()*3)], rev = Math.random()<.5;
+      pkts.push({a:rev?L[1]:L[0], b:rev?L[0]:L[1], t:0, sp:.004+Math.random()*.006, wan:true}); }
+    else { const h = hosts[Math.floor(Math.random()*hosts.length)]; const up = Math.random()<.5;
+      pkts.push({h, up, t:0, sp:.012+Math.random()*.012, wan:false, c:R[h.r].k}); }
+  }
+  function px(o,z){ return { x:o.x + mx*z*26, y:o.y + my*z*18 }; }
+  function frame(now){
+    mx += (tmx-mx)*.05; my += (tmy-my)*.05;
+    cx.clearRect(0,0,W,H);
+    // ambient glows
+    R.forEach(r=>{ const p = px(r,1), g = cx.createRadialGradient(p.x,p.y,0,p.x,p.y,320);
+      g.addColorStop(0, C[r.k]+(C.light?"22":"2e")); g.addColorStop(1, C[r.k]+"00"); cx.fillStyle = g; cx.fillRect(0,0,W,H); });
+    // stars
+    for (const s of stars){ const p = px(s,s.z*.6); cx.globalAlpha = (C.light?.18:.35)*(0.5+0.5*Math.sin(now/1400+s.ph)); cx.fillStyle = C.muted;
+      cx.beginPath(); cx.arc(p.x,p.y,s.z*1.3,0,7); cx.fill(); }
+    cx.globalAlpha = 1;
+    // host spokes and dots
+    for (const h of hosts){ const r = R[h.r], a = px(r,1), b = px(h,h.z);
+      cx.strokeStyle = C[r.k]; cx.globalAlpha = C.light?.18:.16; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
+      cx.globalAlpha = (C.light?.55:.7)*(0.75+0.25*Math.sin(now/900+h.ph)); cx.fillStyle = C[r.k]; cx.beginPath(); cx.arc(b.x,b.y,2.2*h.z+1,0,7); cx.fill(); }
+    cx.globalAlpha = 1;
+    // WAN links
+    for (const [i,j] of links){ const a = px(R[i],1), b = px(R[j],1), g = cx.createLinearGradient(a.x,a.y,b.x,b.y);
+      g.addColorStop(0,C[R[i].k]); g.addColorStop(1,C[R[j].k]);
+      cx.strokeStyle = g; cx.lineWidth = 2; cx.shadowColor = C[R[i].k]; cx.shadowBlur = 18; cx.globalAlpha = .75;
+      cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke(); }
+    cx.shadowBlur = 0; cx.globalAlpha = 1;
+    // packets
+    if (!reduce && Math.random()<.22) spawn();
+    pkts = pkts.filter(p=>p.t<=1);
+    for (const p of pkts){ if (!reduce) p.t += p.sp;
+      let a,b,col;
+      if (p.wan){ a = px(R[p.a],1); b = px(R[p.b],1); col = C[R[p.a].k]; }
+      else { const r = px(R[p.h.r],1), h = px(p.h,p.h.z); a = p.up?h:r; b = p.up?r:h; col = C[p.c]; }
+      const e = p.t, x = a.x+(b.x-a.x)*e, y = a.y+(b.y-a.y)*e, tl = p.wan ? .16 : .3;
+      const e0 = Math.max(0,e-tl), x0 = a.x+(b.x-a.x)*e0, y0 = a.y+(b.y-a.y)*e0;
+      const g = cx.createLinearGradient(x0,y0,x,y); g.addColorStop(0,col+"00"); g.addColorStop(1,col);
+      cx.strokeStyle = g; cx.lineWidth = p.wan?3:1.6; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x,y); cx.stroke();
+      cx.fillStyle = C.light ? col : "#fff"; cx.shadowColor = col; cx.shadowBlur = p.wan?16:8;
+      cx.beginPath(); cx.arc(x,y,p.wan?3.2:1.8,0,7); cx.fill(); cx.shadowBlur = 0; }
+    // routers
+    R.forEach(r=>{ const p = px(r,1), pulse = reduce?0:(now/1600)%1;
+      cx.strokeStyle = C[r.k]; cx.globalAlpha = .5*(1-pulse); cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p.x,p.y,18+pulse*34,0,7); cx.stroke();
+      cx.globalAlpha = 1; cx.fillStyle = C.light ? "#fff" : "#0E1420"; cx.shadowColor = C[r.k]; cx.shadowBlur = 30;
+      cx.beginPath(); cx.arc(p.x,p.y,16,0,7); cx.fill(); cx.shadowBlur = 0;
+      cx.lineWidth = 2.5; cx.strokeStyle = C[r.k]; cx.stroke();
+      cx.fillStyle = C[r.k]; cx.beginPath(); cx.arc(p.x,p.y,5,0,7); cx.fill();
+      cx.font = '500 12px "Roboto Mono", monospace'; cx.fillStyle = C.muted; cx.textAlign = "center"; cx.fillText(r.l, p.x, p.y+38); });
+    if (!reduce && !document.hidden && heroVisible) requestAnimationFrame(frame); else running = false;
+  }
+  let heroVisible = true, running = false;
+  const kick = ()=>{ if (!running){ running = true; requestAnimationFrame(frame); } };
+  layout();
+  if (reduce){ requestAnimationFrame(frame); }
+  else {
+    for (let i=0;i<14;i++){ spawn(); pkts[pkts.length-1].t = Math.random(); }
+    kick();
+    new IntersectionObserver(es=>{ heroVisible = es[0].isIntersecting; if (heroVisible) kick(); }).observe(cv);
+    document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) kick(); });
+    addEventListener("pointermove", e=>{ tmx = e.clientX/innerWidth-.5; tmy = e.clientY/innerHeight-.5; }, {passive:true});
+  }
+  addEventListener("resize", ()=>{ layout(); if (reduce) requestAnimationFrame(frame); });
+  document.getElementById("themeBtn").addEventListener("click", ()=>{ if (reduce) requestAnimationFrame(frame); });
+})();
 </script>
 </body>
 </html>
