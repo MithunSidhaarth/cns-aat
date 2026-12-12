@@ -142,6 +142,10 @@ table.frames tr.sel td{background:var(--blueS)}
 .hidden{display:none !important}
 @media (max-width:1180px){.ws{grid-template-columns:280px minmax(0,1fr)}.ws .col.right{grid-column:1 / -1}}
 @media (max-width:760px){
+  .ws .col.mid{order:-1}
+  #netLbl{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  nav .wrap{height:56px}
+
   .ws{grid-template-columns:1fr}.roles,.fields,.steps{grid-template-columns:1fr}
   .setup h1{font-size:28px}.chat{height:70vh}.msg{max-width:90%}
   nav .chips .chip.opt{display:none}.compose{flex-wrap:wrap}.compose select{max-width:none;width:100%}
@@ -247,7 +251,7 @@ table.frames tr.sel td{background:var(--blueS)}
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 "use strict";
@@ -283,8 +287,10 @@ class Relay {
   async start() {
     const wantLocal = params.has("local") || !window.supabase;
     if (!wantLocal) {
-      try { await this.startSupabase(); return; }
-      catch (e) { console.warn("Realtime relay failed, using same-device relay", e); }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { await this.startSupabase(); return; }
+        catch (e) { console.warn("Realtime relay attempt failed", e); await new Promise(r => setTimeout(r, 1200)); }
+      }
     }
     this.startLocal();
   }
@@ -295,14 +301,15 @@ class Relay {
       const ch = client.channel(APP + ":" + this.room, { config: { broadcast: { self: false, ack: false } } });
       ch.on("broadcast", { event: "f" }, ({ payload }) => this.onMessage(payload));
       let done = false;
-      const timer = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 8000);
+      const timer = setTimeout(() => { if (!done) { done = true; try { client.removeAllChannels(); } catch (e) {} reject(new Error("timeout")); } }, 8000);
       ch.subscribe(status => {
         if (status === "SUBSCRIBED") {
+          if (done && this.mode !== "internet") return;
           this.mode = "internet"; setNet("on", "Relay online · internet");
           if (!done) { done = true; clearTimeout(timer); this.ch = ch; resolve(); }
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          if (!done) { done = true; clearTimeout(timer); reject(new Error(status)); }
-          else setNet("wait", "Relay reconnecting");
+          if (!done) { done = true; clearTimeout(timer); try { client.removeAllChannels(); } catch (e) {} reject(new Error(status)); }
+          else if (this.mode === "internet") setNet("wait", "Relay reconnecting");
         }
       });
     });
